@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" id="theme-meta" content="#0f1117">
+<title>StudyVault</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
+<link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="96x96" href="icons/icon-96.png">
+<meta name="apple-mobile-web-app-title" content="StudyVault">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c12;--surf:#13161f;--surf2:#1a1e2a;
+  --bdr:#232736;--bdr2:#2e3346;
+  --tx:#eceef5;--tx2:#7c829c;--tx3:#454c63;
+  --blue:#4f8cff;--violet:#9b7bff;--teal:#2dd4bf;
+  --orange:#ff8c42;--red:#ff5f5f;--yellow:#ffc94a;
+  --pink:#ff70b0;--green:#3ecf8e;
+  --r:16px;--rsm:11px;
+  --nav:68px;--top:58px;
+  --ease:cubic-bezier(.4,0,.2,1);--t:.2s var(--ease);
+  --shadow-sm:0 1px 4px rgba(0,0,0,.35);
+  --shadow-md:0 4px 20px rgba(0,0,0,.45);
+  --shadow-lg:0 8px 40px rgba(0,0,0,.6);
+}
+[data-theme=light]{
+  --bg:#f0f3fa;--surf:#fff;--surf2:#e8ecf6;
+  --bdr:#dde2f0;--bdr2:#c4cbe0;
+  --tx:#141826;--tx2:#545c7a;--tx3:#9299b0;
+  --shadow-sm:0 1px 4px rgba(0,0,0,.08);
+  --shadow-md:0 4px 20px rgba(0,0,0,.12);
+  --shadow-lg:0 8px 40px rgba(0,0,0,.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;-moz-user-select:none;user-select:none;}
+html{height:100%;font-size:16px;-webkit-touch-callout:none;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;overflow-x:hidden;transition:background .3s,color .3s;-webkit-touch-callout:none;-webkit-font-smoothing:antialiased;}
+input,textarea,button,select{font-family:inherit;font-size:inherit;}
+input,textarea{-webkit-user-select:text;-moz-user-select:text;user-select:text;}
+button{cursor:pointer;border:none;background:none;color:inherit;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:99px;}
+
+#app{display:flex;flex-direction:column;min-height:100dvh;}
+.topbar{position:sticky;top:0;z-index:90;min-height:var(--top);display:flex;align-items:center;gap:10px;padding:0 14px;padding-top:env(safe-area-inset-top);background:color-mix(in srgb,var(--surf) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--bdr);}
+.brand{font-size:1.05rem;font-weight:800;flex-shrink:0;background:linear-gradient(135deg,var(--blue),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sbar{flex:1;display:flex;align-items:center;gap:8px;background:var(--surf2);border:1.5px solid var(--bdr);border-radius:99px;padding:0 14px;height:40px;transition:border-color var(--t);}
+.sbar:focus-within{border-color:var(--blue);}
+.sbar svg{width:15px;height:15px;color:var(--tx3);flex-shrink:0;}
+.sbar input{flex:1;background:none;border:none;outline:none;color:var(--tx);font-size:.88rem;}
+.sbar input::placeholder{color:var(--tx3);}
+.tbtn{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--surf2);border:1.5px solid var(--bdr);color:var(--tx2);transition:all var(--t);}
+.tbtn svg{width:17px;height:17px;}
+.tbtn:active{transform:scale(.88);}
+
+main{flex:1;padding:14px;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 10px);max-width:520px;margin:0 auto;width:100%;}
+
+.offline{background:color-mix(in srgb,var(--orange) 15%,transparent);border-bottom:1px solid color-mix(in srgb,var(--orange) 30%,transparent);padding:7px 16px;text-align:center;font-size:.76rem;font-weight:700;color:var(--orange);display:none;}
+
+.storage-warn{background:color-mix(in srgb,var(--yellow) 12%,transparent);border:1px solid color-mix(in srgb,var(--yellow) 30%,transparent);border-radius:11px;padding:10px 13px;font-size:.76rem;font-weight:600;color:var(--yellow);margin-bottom:12px;display:none;line-height:1.5;}
+.storage-warn svg{width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px;}
+
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:90;display:flex;background:color-mix(in srgb,var(--surf) 94%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--bdr);padding-bottom:env(safe-area-inset-bottom);height:calc(var(--nav) + env(safe-area-inset-bottom));}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--tx3);font-size:.65rem;font-weight:600;transition:color var(--t);}
+.nb svg{width:23px;height:23px;transition:transform .2s var(--ease);}
+.nb.on{color:var(--blue);}
+.nb.on svg{transform:scale(1.12);}
+.nb:active{opacity:.7;}
+.nb-add{color:#fff;}
+.add-circle{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;margin-bottom:2px;margin-top:-12px;box-shadow:0 4px 18px color-mix(in srgb,var(--blue) 45%,transparent);transition:transform .2s var(--ease);}
+.nb-add:active .add-circle{transform:scale(.88);}
+.nb-add svg{width:25px;height:25px;}
+
+.sec{display:none;}
+.sec.on{display:block;animation:up .28s var(--ease);}
+@keyframes up{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 16%,var(--surf)),color-mix(in srgb,var(--violet) 12%,var(--surf)));border:1px solid color-mix(in srgb,var(--blue) 22%,var(--bdr));border-radius:var(--r);padding:18px;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:var(--shadow-md);}
+.hero::before{content:'';position:absolute;bottom:-40px;left:-40px;width:130px;height:130px;border-radius:50%;background:color-mix(in srgb,var(--blue) 8%,transparent);}
+.hero::after{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:color-mix(in srgb,var(--violet) 10%,transparent);}
+.h-greet{font-size:.78rem;color:var(--tx2);font-weight:600;margin-bottom:3px;}
+.h-name{font-size:1.3rem;font-weight:800;margin-bottom:12px;letter-spacing:-.3px;}
+.h-stats{display:flex;gap:8px;}
+.hstat{flex:1;background:var(--surf);border:1px solid var(--bdr);border-radius:11px;padding:9px;text-align:center;}
+.hstat-n{font-size:1.4rem;font-weight:800;color:var(--blue);letter-spacing:-.5px;}
+.hstat-l{font-size:.67rem;color:var(--tx2);margin-top:1px;}
+
+.slabel{font-size:.7rem;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--tx3);margin:16px 0 9px;display:flex;align-items:center;justify-content:space-between;}
+.slabel a{font-size:.75rem;color:var(--blue);text-transform:none;letter-spacing:0;cursor:pointer;font-weight:700;}
+.ptitle{font-size:1.25rem;font-weight:800;letter-spacing:-.3px;margin-bottom:3px;}
+.psub{font-size:.79rem;color:var(--tx2);margin-bottom:14px;}
+
+.sub-scroll{display:flex;gap:11px;overflow-x:auto;margin:0 -14px;padding:0 14px 8px;scroll-snap-type:x mandatory;scrollbar-width:none;}
+.sub-scroll::-webkit-scrollbar{display:none;}
+.scard{flex-shrink:0;width:148px;background:var(--surf);border:1.5px solid var(--bdr);border-radius:var(--r);padding:14px;cursor:pointer;transition:all var(--t);scroll-snap-align:start;position:relative;overflow:hidden;box-shadow:var(--shadow-sm);}
+.scard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--clr,var(--blue));}
+.scard:active{transform:scale(.96);box-shadow:none;}
+.sico{font-size:1.75rem;margin-bottom:7px;display:block;}
+.sname{font-size:.86rem;font-weight:800;margin-bottom:2px;line-height:1.2;}
+.scnt{font-size:.7rem;color:var(--tx2);}
+.add-scard{flex-shrink:0;width:120px;background:var(--surf);border:2px dashed var(--bdr2);border-radius:var(--r);padding:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--tx3);scroll-snap-align:start;min-height:108px;transition:all var(--t);}
+.add-scard:active{border-color:var(--blue);color:var(--blue);}
+.add-scard svg{width:22px;height:22px;}
+.add-scard span{font-size:.75rem;font-weight:700;}
+
+.ncard{background:var(--surf);border:1.5px solid var(--bdr);border-radius:var(--r);padding:14px;margin-bottom:8px;cursor:pointer;transition:all var(--t);display:flex;gap:11px;align-items:flex-start;position:relative;box-shadow:var(--shadow-sm);}
+.ncard:active{transform:scale(.985);box-shadow:none;border-color:var(--bdr2);}
+.ncard-ico{flex-shrink:0;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:1.1rem;}
+.ncard-body{flex:1;min-width:0;}
+.ncard-title{font-size:.9rem;font-weight:700;line-height:1.25;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ncard-prev{font-size:.77rem;color:var(--tx2);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-bottom:5px;white-space:pre-line;}
+.ncard-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+
+/* Mixed note card thumb strip */
+.ncard-thumbs{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap;}
+.ncard-thumb{width:38px;height:38px;border-radius:7px;object-fit:cover;border:1.5px solid var(--bdr);flex-shrink:0;}
+.ncard-thumb-more{width:38px;height:38px;border-radius:7px;background:var(--surf2);border:1.5px solid var(--bdr);display:grid;place-items:center;font-size:.6rem;font-weight:800;color:var(--tx2);flex-shrink:0;}
+
+.nfav{position:absolute;top:11px;right:11px;color:var(--tx3);padding:5px;transition:color var(--t);}
+.nfav.on{color:var(--yellow);}
+.nfav svg{width:17px;height:17px;}
+.nfav:active{transform:scale(1.35);}
+
+.bdg{display:inline-flex;align-items:center;gap:2px;font-size:.63rem;font-weight:700;padding:2px 7px;border-radius:99px;}
+.bt{background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--blue);}
+.bf{background:color-mix(in srgb,var(--teal) 15%,transparent);color:var(--teal);}
+.bi{background:color-mix(in srgb,var(--orange) 15%,transparent);color:var(--orange);}
+.bp{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red);}
+.bm{background:color-mix(in srgb,var(--pink) 15%,transparent);color:var(--pink);}
+.tg{font-size:.62rem;font-weight:700;padding:2px 6px;border-radius:99px;border:1px solid var(--bdr);color:var(--tx2);background:var(--surf2);}
+.tg.important{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,transparent);}
+.tg.formula{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 35%,transparent);}
+.tg.revise{color:var(--yellow);border-color:color-mix(in srgb,var(--yellow) 35%,transparent);}
+.tg.exam{color:var(--pink);border-color:color-mix(in srgb,var(--pink) 35%,transparent);}
+.tg.theory{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 35%,transparent);}
+.tg.definition{color:var(--green);border-color:color-mix(in srgb,var(--green) 35%,transparent);}
+.ndate{font-size:.63rem;color:var(--tx3);margin-left:auto;}
+.path-hint{font-size:.68rem;color:var(--tx3);margin-top:3px;}
+
+.crow{display:flex;align-items:center;gap:13px;background:var(--surf);border:1.5px solid var(--bdr);border-radius:var(--r);padding:15px 14px;margin-bottom:8px;cursor:pointer;transition:all var(--t);box-shadow:var(--shadow-sm);}
+.crow:active{transform:scale(.985);box-shadow:none;}
+.cdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--clr,var(--blue));}
+.cname{flex:1;font-size:.92rem;font-weight:700;}
+.ccnt{font-size:.72rem;color:var(--tx3);}
+.crow-actions{display:flex;gap:4px;flex-shrink:0;}
+.crow-action-btn{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--surf2);border:1px solid var(--bdr);color:var(--tx2);transition:all var(--t);flex-shrink:0;}
+.crow-action-btn:active{transform:scale(.85);}
+.crow-action-btn.del:active{color:var(--red);}
+.crow-action-btn svg{width:13px;height:13px;}
+
+.bc{display:flex;align-items:center;gap:4px;font-size:.76rem;margin-bottom:11px;flex-wrap:wrap;color:var(--tx2);}
+.bci{cursor:pointer;color:var(--tx2);transition:color var(--t);}
+.bci:active{color:var(--blue);}
+.bcsep{color:var(--tx3);}
+.bccur{color:var(--tx);font-weight:700;}
+
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.page-head-left{flex:1;}
+.page-head-actions{display:flex;gap:7px;flex-shrink:0;padding-top:2px;}
+.head-action-btn{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:99px;font-size:.75rem;font-weight:700;border:1.5px solid var(--bdr);background:var(--surf2);color:var(--tx2);transition:all var(--t);}
+.head-action-btn:active{transform:scale(.92);}
+.head-action-btn svg{width:13px;height:13px;}
+.head-action-btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 30%,transparent);background:color-mix(in srgb,var(--red) 8%,transparent);}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;margin-bottom:13px;scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex-shrink:0;padding:7px 14px;border-radius:99px;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;border:1.5px solid var(--bdr);background:var(--surf);color:var(--tx2);transition:all var(--t);}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;}
+.chip:active{transform:scale(.92);}
+
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:none;align-items:flex-end;}
+.overlay.open{display:flex;}
+.sheet{background:var(--surf);border-radius:22px 22px 0 0;border:1px solid var(--bdr);border-bottom:none;width:100%;max-width:520px;margin:0 auto;padding:0 16px 16px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-height:93dvh;overflow-y:auto;animation:shup .28s var(--ease);box-shadow:0 -8px 40px rgba(0,0,0,.4);}
+@keyframes shup{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.shdl{width:44px;height:5px;border-radius:99px;background:var(--bdr2);margin:12px auto 16px;}
+.shtitle{font-size:1.08rem;font-weight:800;margin-bottom:18px;}
+
+.fg{margin-bottom:14px;}
+.fl{display:block;font-size:.76rem;font-weight:700;color:var(--tx2);margin-bottom:6px;}
+.fi{width:100%;background:var(--surf2);border:1.5px solid var(--bdr);border-radius:12px;padding:13px 14px;color:var(--tx);font-size:.9rem;outline:none;transition:border-color var(--t);-webkit-appearance:none;}
+.fi:focus{border-color:var(--blue);}
+textarea.fi{resize:vertical;min-height:108px;line-height:1.6;}
+.fi.mono{font-family:'Fira Code',monospace;font-size:.83rem;}
+
+/* 5-column type grid for the new Mixed type */
+.tgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:14px;}
+.topt{border:1.5px solid var(--bdr);border-radius:13px;padding:10px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--surf2);transition:all var(--t);}
+.topt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--surf));}
+.topt:active{transform:scale(.9);}
+.topt-ico{font-size:1.2rem;}
+.topt-lbl{font-size:.58rem;font-weight:700;color:var(--tx2);text-align:center;line-height:1.2;}
+.topt.sel .topt-lbl{color:var(--blue);}
+
+/* Mixed note highlight */
+.topt.mixed-opt{border-color:color-mix(in srgb,var(--pink) 35%,var(--bdr));}
+.topt.mixed-opt.sel{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 10%,var(--surf));}
+.topt.mixed-opt.sel .topt-lbl{color:var(--pink);}
+
+.tagsel{display:flex;flex-wrap:wrap;gap:8px;}
+.tagopt{padding:7px 13px;border-radius:99px;font-size:.77rem;font-weight:700;border:1.5px solid var(--bdr);cursor:pointer;color:var(--tx2);background:var(--surf2);transition:all var(--t);}
+.tagopt.sel{border-color:var(--blue);color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--surf));}
+.tagopt:active{transform:scale(.9);}
+
+.crow2{display:flex;gap:10px;flex-wrap:wrap;}
+.csw{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all var(--t);}
+.csw.sel{border-color:var(--tx);transform:scale(1.2);}
+.csw:active{transform:scale(.88);}
+
+.upzone{border:2px dashed var(--bdr2);border-radius:13px;padding:22px;text-align:center;cursor:pointer;color:var(--tx2);transition:all var(--t);}
+.upzone:active{border-color:var(--blue);color:var(--blue);}
+.upzone svg{width:32px;height:32px;margin:0 auto 8px;display:block;color:var(--tx3);}
+.upzone p{font-size:.83rem;font-weight:600;margin-bottom:3px;}
+.upzone small{font-size:.71rem;color:var(--tx3);}
+.img-src-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.img-src-btn{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surf2);border:1.5px solid var(--bdr);border-radius:13px;padding:13px 6px;cursor:pointer;transition:all var(--t);color:var(--tx2);}
+.img-src-btn:active{border-color:var(--blue);color:var(--blue);transform:scale(.93);}
+.img-src-btn svg{width:24px;height:24px;}
+.img-src-btn span{font-size:.72rem;font-weight:700;}
+.img-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;}
+.img-thumb{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1;}
+.img-thumb img{width:100%;height:100%;object-fit:cover;}
+.img-thumb-del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;display:grid;place-items:center;font-size:.75rem;cursor:pointer;border:none;line-height:1;}
+.img-thumb-del:active{transform:scale(.85);}
+.img-add-more{aspect-ratio:1;border-radius:10px;border:2px dashed var(--bdr2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--tx3);transition:all var(--t);font-size:.7rem;font-weight:700;}
+.img-add-more svg{width:20px;height:20px;}
+.img-add-more:active{border-color:var(--blue);color:var(--blue);}
+.img-count-badge{font-size:.75rem;color:var(--green);font-weight:700;margin-top:6px;}
+
+/* Mixed note divider in form */
+.mixed-divider{display:flex;align-items:center;gap:10px;margin:8px 0 14px;}
+.mixed-divider::before,.mixed-divider::after{content:'';flex:1;height:1px;background:var(--bdr);}
+.mixed-divider span{font-size:.68rem;font-weight:800;color:var(--tx3);letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;}
+
+/* Mixed detail view styles */
+.mixed-content-block{background:var(--surf);border:1.5px solid var(--bdr);border-radius:var(--r);padding:15px;font-size:.88rem;line-height:1.8;white-space:pre-wrap;word-break:break-word;margin-bottom:12px;}
+.mixed-images-block{margin-top:4px;}
+.mixed-images-label{font-size:.7rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--tx3);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.mixed-images-label::after{content:'';flex:1;height:1px;background:var(--bdr);}
+
+.edit-badge{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--violet) 15%,transparent);color:var(--violet);margin-bottom:12px;}
+.edit-badge svg{width:12px;height:12px;}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 18px;border-radius:13px;font-size:.88rem;font-weight:800;cursor:pointer;transition:all var(--t);border:none;}
+.btn:active{transform:scale(.95);}
+.btn-p{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;box-shadow:0 4px 20px color-mix(in srgb,var(--blue) 40%,transparent);}
+.btn-p:active{transform:scale(.97);box-shadow:0 2px 10px color-mix(in srgb,var(--blue) 25%,transparent);}
+.btn-g{background:var(--surf2);color:var(--tx);border:1.5px solid var(--bdr);}
+.btn-d{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);border:1.5px solid color-mix(in srgb,var(--red) 25%,transparent);}
+.btn-success{background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green);border:1.5px solid color-mix(in srgb,var(--green) 25%,transparent);}
+.btn-fw{width:100%;}
+.brow{display:flex;gap:9px;margin-top:14px;}
+
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:11px;}
+.dtitle{font-size:1.18rem;font-weight:800;line-height:1.3;}
+.dfav{padding:6px;color:var(--tx3);transition:color var(--t);}
+.dfav.on{color:var(--yellow);}
+.dfav svg{width:22px;height:22px;}
+.dfav:active{transform:scale(1.25);}
+.dmeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:13px;}
+.cbox{background:var(--surf);border:1.5px solid var(--bdr);border-radius:var(--r);padding:15px;font-size:.88rem;line-height:1.8;white-space:pre-wrap;word-break:break-word;}
+.fbox{font-family:'Fira Code',monospace;font-size:.85rem;line-height:1.7;background:var(--surf2);border-radius:11px;padding:13px;border-left:3px solid var(--teal);overflow-x:auto;white-space:pre-wrap;word-break:break-word;}
+.dimg{width:100%;border-radius:var(--r);margin-top:4px;}
+.pdfbox{background:color-mix(in srgb,var(--red) 8%,var(--surf));border:1.5px solid color-mix(in srgb,var(--red) 22%,transparent);border-radius:var(--r);padding:24px;text-align:center;}
+.pdfbox svg{width:40px;height:40px;color:var(--red);margin:0 auto 10px;display:block;}
+.pdfbox p{font-size:.88rem;font-weight:700;margin-bottom:3px;}
+.pdfbox small{font-size:.76rem;color:var(--tx2);}
+
+.revbanner{background:linear-gradient(135deg,color-mix(in srgb,var(--violet) 16%,var(--surf)),color-mix(in srgb,var(--blue) 10%,var(--surf)));border:1.5px solid color-mix(in srgb,var(--violet) 22%,var(--bdr));border-radius:var(--r);padding:15px;margin-bottom:15px;text-align:center;}
+.revbanner h3{font-size:.98rem;font-weight:800;margin-bottom:3px;}
+.revbanner p{font-size:.77rem;color:var(--tx2);}
+
+.empty{text-align:center;padding:42px 20px;color:var(--tx2);}
+.empty svg{width:50px;height:50px;color:var(--tx3);margin:0 auto 13px;display:block;}
+.empty h3{font-size:.93rem;font-weight:800;color:var(--tx);margin-bottom:5px;}
+.empty p{font-size:.79rem;line-height:1.55;}
+
+.addrow{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surf);border:2px dashed var(--bdr2);border-radius:var(--rsm);padding:14px;margin-top:4px;cursor:pointer;color:var(--tx3);font-size:.84rem;font-weight:700;transition:all var(--t);}
+.addrow:active{border-color:var(--blue);color:var(--blue);}
+.addrow svg{width:17px;height:17px;}
+
+.prog{height:3px;background:var(--bdr);border-radius:99px;margin-top:6px;overflow:hidden;}
+.progf{height:100%;border-radius:99px;transition:width .6s var(--ease);}
+
+.toast{position:fixed;z-index:500;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 12px);left:50%;transform:translateX(-50%) translateY(10px);background:var(--tx);color:var(--bg);padding:10px 20px;border-radius:99px;font-size:.81rem;font-weight:700;opacity:0;transition:all .3s var(--ease);pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.confirm-overlay{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:var(--surf);border:1.5px solid var(--bdr);border-radius:22px;padding:24px;width:100%;max-width:320px;text-align:center;animation:pop .2s var(--ease);}
+@keyframes pop{from{opacity:0;transform:scale(.9);}to{opacity:1;transform:scale(1);}}
+.confirm-icon{font-size:2.2rem;margin-bottom:12px;}
+.confirm-title{font-size:1rem;font-weight:800;margin-bottom:7px;}
+.confirm-msg{font-size:.8rem;color:var(--tx2);line-height:1.55;margin-bottom:20px;}
+.confirm-btns{display:flex;gap:10px;}
+
+.lerr{background:color-mix(in srgb,var(--red) 12%,transparent);border:1px solid color-mix(in srgb,var(--red) 25%,transparent);border-radius:10px;padding:9px 13px;font-size:.78rem;font-weight:600;color:var(--red);margin-bottom:13px;display:none;}
+
+.profile-card{background:var(--surf);border:1.5px solid var(--bdr);border-radius:var(--r);padding:18px;margin-bottom:14px;}
+.profile-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;font-size:1.5rem;margin-bottom:11px;}
+.profile-name{font-size:1.05rem;font-weight:800;margin-bottom:2px;}
+.profile-email{font-size:.78rem;color:var(--tx2);}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--bdr);cursor:pointer;}
+.settings-row:last-child{border-bottom:none;}
+.settings-row-left{display:flex;align-items:center;gap:12px;}
+.settings-row-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:1rem;}
+.settings-row-label{font-size:.88rem;font-weight:700;}
+.settings-row-sub{font-size:.72rem;color:var(--tx2);margin-top:1px;}
+.settings-row svg{width:15px;height:15px;color:var(--tx3);}
+
+.offline-mode-card{background:color-mix(in srgb,var(--green) 10%,var(--surf));border:1.5px solid color-mix(in srgb,var(--green) 28%,transparent);border-radius:14px;padding:15px;margin-bottom:14px;}
+.offline-mode-card .icon{font-size:1.5rem;margin-bottom:6px;}
+.offline-mode-card h4{font-size:.88rem;font-weight:800;margin-bottom:4px;color:var(--green);}
+.offline-mode-card p{font-size:.76rem;color:var(--tx2);line-height:1.6;}
+
+.backup-card{background:var(--surf2);border:1.5px solid var(--bdr);border-radius:14px;padding:16px;margin-bottom:12px;}
+.backup-card-title{font-size:.84rem;font-weight:800;margin-bottom:5px;display:flex;align-items:center;gap:7px;}
+.backup-card-desc{font-size:.75rem;color:var(--tx2);line-height:1.6;margin-bottom:13px;}
+.backup-stats{display:flex;gap:8px;margin-bottom:13px;flex-wrap:wrap;}
+.backup-stat{background:var(--surf);border:1px solid var(--bdr);border-radius:9px;padding:8px 12px;text-align:center;flex:1;min-width:70px;}
+.backup-stat-n{font-size:1.1rem;font-weight:800;color:var(--blue);}
+.backup-stat-l{font-size:.63rem;color:var(--tx2);margin-top:1px;}
+.info-box{background:color-mix(in srgb,var(--blue) 8%,var(--surf2));border:1px solid color-mix(in srgb,var(--blue) 22%,transparent);border-radius:11px;padding:12px 13px;font-size:.78rem;color:var(--tx2);line-height:1.7;margin-bottom:14px;}
+.info-box b{color:var(--tx);}
+</style>
+</head>
+<body>
+
+<div class="offline" id="offl">📡 Offline — showing cached notes</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="brand">StudyVault</div>
+    <div class="sbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="search" placeholder="Search notes…" id="gsearch" oninput="onSrch(this.value)" autocomplete="off">
+    </div>
+    <button class="tbtn" onclick="toggleTheme()">
+      <svg id="tico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+
+  <main>
+    <!-- DASHBOARD -->
+    <div id="s-dash" class="sec on">
+      <div class="storage-warn" id="storage-warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span id="storage-warn-msg">Storage nearly full.</span>
+      </div>
+      <div class="hero">
+        <div class="h-greet" id="hgreet">Good morning 👋</div>
+        <div class="h-name" id="hname">Student</div>
+        <div class="h-stats">
+          <div class="hstat"><div class="hstat-n" id="st0">0</div><div class="hstat-l">Subjects</div></div>
+          <div class="hstat"><div class="hstat-n" id="st1">0</div><div class="hstat-l">Notes</div></div>
+          <div class="hstat"><div class="hstat-n" id="st2">0</div><div class="hstat-l">Starred</div></div>
+        </div>
+      </div>
+      <div class="slabel">My Subjects <a onclick="openSh('sh-sub')">+ Add</a></div>
+      <div class="sub-scroll" id="sub-scroll"></div>
+      <div class="slabel">Recent Notes</div>
+      <div id="recent"></div>
+    </div>
+
+    <!-- SUBJECTS -->
+    <div id="s-sub" class="sec">
+      <div class="ptitle">Subjects</div>
+      <div class="psub">Tap to explore chapters</div>
+      <div id="all-sub" style="display:flex;flex-wrap:wrap;gap:11px;"></div>
+    </div>
+
+    <!-- CHAPTERS -->
+    <div id="s-chap" class="sec">
+      <div class="bc" id="bc-chap"></div>
+      <div class="page-head">
+        <div class="page-head-left">
+          <div class="ptitle" id="chap-title">Chapters</div>
+        </div>
+        <div class="page-head-actions">
+          <button class="head-action-btn" onclick="editCurrentSub()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit
+          </button>
+          <button class="head-action-btn danger" onclick="deleteCurrentSub()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            Delete
+          </button>
+        </div>
+      </div>
+      <div id="chap-list"></div>
+    </div>
+
+    <!-- NOTES -->
+    <div id="s-notes" class="sec">
+      <div class="bc" id="bc-notes"></div>
+      <div class="page-head">
+        <div class="page-head-left">
+          <div class="ptitle" id="notes-title">Notes</div>
+        </div>
+        <div class="page-head-actions">
+          <button class="head-action-btn danger" onclick="deleteCurrentChap()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            Delete Chapter
+          </button>
+        </div>
+      </div>
+      <div class="chips" id="nchips">
+        <div class="chip on" onclick="nfilt('all',this)">All</div>
+        <div class="chip" onclick="nfilt('text',this)">📝 Text</div>
+        <div class="chip" onclick="nfilt('formula',this)">🔢 Formula</div>
+        <div class="chip" onclick="nfilt('image',this)">🖼 Image</div>
+        <div class="chip" onclick="nfilt('pdf',this)">📄 PDF</div>
+        <div class="chip" onclick="nfilt('mixed',this)">📝🖼 Mixed</div>
+      </div>
+      <div id="notes-list"></div>
+    </div>
+
+    <!-- NOTE DETAIL -->
+    <div id="s-detail" class="sec">
+      <div class="bc" id="bc-detail"></div>
+      <div id="detail-body"></div>
+    </div>
+
+    <!-- FAVORITES -->
+    <div id="s-fav" class="sec">
+      <div class="ptitle">⭐ Starred Notes</div>
+      <div class="psub">Your most important notes</div>
+      <div id="fav-list"></div>
+    </div>
+
+    <!-- REVISION -->
+    <div id="s-rev" class="sec">
+      <div class="revbanner"><h3>🎯 Revision Mode</h3><p>Starred + #revise + #formula — all in one place</p></div>
+      <div class="chips" id="rev-chips">
+        <div class="chip on" onclick="rfilt('all',this)">All</div>
+        <div class="chip" onclick="rfilt('favorite',this)">⭐ Starred</div>
+        <div class="chip" onclick="rfilt('revise',this)">#revise</div>
+        <div class="chip" onclick="rfilt('formula',this)">#formula</div>
+        <div class="chip" onclick="rfilt('exam',this)">#exam</div>
+      </div>
+      <div id="rev-list"></div>
+    </div>
+
+    <!-- SEARCH -->
+    <div id="s-srch" class="sec">
+      <div class="ptitle">Search</div>
+      <div class="psub" id="srch-cnt">0 results</div>
+      <div id="srch-list"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="s-settings" class="sec">
+      <div class="ptitle">Settings</div>
+      <div class="psub">Preferences & data management</div>
+      <div class="profile-card">
+        <div class="profile-avatar" id="profile-avatar-emoji">📚</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <div class="profile-name" id="profile-name-display" onclick="startEditName()" style="cursor:pointer;"></div>
+          <button onclick="startEditName()" style="background:none;border:none;color:var(--tx3);padding:2px;" title="Edit name">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+        </div>
+        <div id="name-edit-row" style="display:none;margin-bottom:8px;">
+          <div style="display:flex;gap:7px;align-items:center;">
+            <input id="i-username" class="fi" style="padding:9px 12px;font-size:.88rem;flex:1;" placeholder="Enter your name…" maxlength="30" autocomplete="off">
+            <button class="btn btn-p" onclick="saveUserName()" style="padding:9px 14px;font-size:.82rem;flex-shrink:0;">Save</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+          <span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 25%,transparent);">💾 Offline Storage</span>
+        </div>
+      </div>
+      <div style="background:var(--surf);border:1.5px solid var(--bdr);border-radius:var(--r);padding:4px 16px;margin-bottom:14px;">
+        <div class="settings-row" onclick="toggleTheme()">
+          <div class="settings-row-left">
+            <div class="settings-row-icon" style="background:color-mix(in srgb,var(--blue) 12%,var(--surf2))">🌙</div>
+            <div><div class="settings-row-label">Appearance</div><div class="settings-row-sub" id="theme-label">Dark mode</div></div>
+          </div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="settings-row" onclick="openSh('sh-backup')">
+          <div class="settings-row-left">
+            <div class="settings-row-icon" style="background:color-mix(in srgb,var(--violet) 12%,var(--surf2))">📦</div>
+            <div><div class="settings-row-label">Backup & Restore</div><div class="settings-row-sub">Export or import all notes as JSON</div></div>
+          </div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="settings-row" onclick="showStorageInfo()">
+          <div class="settings-row-left">
+            <div class="settings-row-icon" style="background:color-mix(in srgb,var(--yellow) 12%,var(--surf2))">💾</div>
+            <div><div class="settings-row-label">Local Storage</div><div class="settings-row-sub" id="storage-info-label">Tap to calculate…</div></div>
+          </div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+        <div class="settings-row" onclick="clearAllData()">
+          <div class="settings-row-left">
+            <div class="settings-row-icon" style="background:color-mix(in srgb,var(--red) 12%,var(--surf2))">🗑</div>
+            <div><div class="settings-row-label">Clear All Data</div><div class="settings-row-sub">Permanently delete everything</div></div>
+          </div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:.7rem;color:var(--tx3);margin-top:8px;">
+        StudyVault · 100% Offline · All data stored locally on your device
+      </div>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav">
+    <div class="nb on" id="nb-dash" onclick="NAV_HISTORY.length=0;goto('dash',false)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </div>
+    <div class="nb" id="nb-sub" onclick="NAV_HISTORY.length=0;goto('sub',false)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Subjects
+    </div>
+    <div class="nb nb-add" onclick="smartAdd()">
+      <div class="add-circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+      Add
+    </div>
+    <div class="nb" id="nb-fav" onclick="NAV_HISTORY.length=0;goto('fav',false)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Starred
+    </div>
+    <div class="nb" id="nb-settings" onclick="NAV_HISTORY.length=0;goto('settings',false)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </div>
+  </nav>
+</div>
+
+<!-- ═══ SHEETS ═══ -->
+
+<!-- Add / Edit Subject -->
+<div class="overlay" id="sh-sub">
+  <div class="sheet">
+    <div class="shdl"></div>
+    <div class="shtitle" id="sh-sub-title">New Subject</div>
+    <div class="fg"><label class="fl">Subject Name</label><input class="fi" id="i-sname" placeholder="e.g. Economics" autocomplete="off"></div>
+    <div class="fg"><label class="fl">Icon (emoji)</label><input class="fi" id="i-sico" placeholder="📚" maxlength="2" value="📚"></div>
+    <div class="fg"><label class="fl">Colour</label><div class="crow2" id="color-row"></div></div>
+    <div class="brow">
+      <button class="btn btn-g" onclick="cancelSubSheet()" style="flex:.8">Cancel</button>
+      <button class="btn btn-p" id="sh-sub-btn" onclick="saveSub()" style="flex:1.2">Create Subject</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Chapter -->
+<div class="overlay" id="sh-chap">
+  <div class="sheet">
+    <div class="shdl"></div>
+    <div class="shtitle" id="sh-chap-title">New Chapter</div>
+    <div class="fg"><label class="fl">Chapter / Topic Name</label><input class="fi" id="i-cname" placeholder="e.g. Demand and Supply" autocomplete="off"></div>
+    <div class="brow">
+      <button class="btn btn-g" onclick="cancelChapSheet()" style="flex:.8">Cancel</button>
+      <button class="btn btn-p" id="sh-chap-btn" onclick="saveChap()" style="flex:1.2">Create Chapter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Note -->
+<div class="overlay" id="sh-note">
+  <div class="sheet">
+    <div class="shdl"></div>
+    <div class="shtitle" id="sh-note-title">Add Note</div>
+    <div id="note-edit-badge" class="edit-badge" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Editing existing note
+    </div>
+    <div class="fg">
+      <label class="fl">Note Type</label>
+      <div class="tgrid">
+        <div class="topt sel" onclick="pickType('text',this)"><div class="topt-ico">📝</div><div class="topt-lbl">Text</div></div>
+        <div class="topt" onclick="pickType('formula',this)"><div class="topt-ico">🔢</div><div class="topt-lbl">Formula</div></div>
+        <div class="topt" onclick="pickType('image',this)"><div class="topt-ico">🖼</div><div class="topt-lbl">Image</div></div>
+        <div class="topt" onclick="pickType('pdf',this)"><div class="topt-ico">📄</div><div class="topt-lbl">PDF</div></div>
+        <div class="topt mixed-opt" onclick="pickType('mixed',this)"><div class="topt-ico">📝🖼</div><div class="topt-lbl">Text + Image</div></div>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Title</label><input class="fi" id="i-ntitle" placeholder="Note title…" autocomplete="off"></div>
+
+    <!-- TEXT -->
+    <div id="nf-text"><div class="fg"><label class="fl">Content</label><textarea class="fi" id="i-ntext" placeholder="Write your notes here…"></textarea></div></div>
+
+    <!-- FORMULA -->
+    <div id="nf-formula" style="display:none"><div class="fg"><label class="fl">Formula / Equation</label><textarea class="fi mono" id="i-nform" placeholder="e.g. P₀₁ = (Σp₁q₀ / Σp₀q₀) × 100"></textarea></div></div>
+
+    <!-- IMAGE only -->
+    <div id="nf-image" style="display:none">
+      <div class="fg">
+        <label class="fl">Add Images</label>
+        <div class="img-src-row">
+          <div class="img-src-btn" onclick="pickF('img-cam')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Camera</span>
+          </div>
+          <div class="img-src-btn" onclick="pickF('img-gallery')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Gallery</span>
+          </div>
+          <div class="img-src-btn" onclick="pickF('img-files')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>Files</span>
+          </div>
+        </div>
+        <input type="file" id="img-cam" accept="image/*" capture="environment" style="display:none" onchange="onImgFiles(event,'img')">
+        <input type="file" id="img-gallery" accept="image/*" multiple style="display:none" onchange="onImgFiles(event,'img')">
+        <input type="file" id="img-files" accept="image/*,image/heic,image/heif" multiple style="display:none" onchange="onImgFiles(event,'img')">
+        <div class="img-grid" id="img-grid" style="display:none"></div>
+        <div id="img-count" class="img-count-badge" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- PDF -->
+    <div id="nf-pdf" style="display:none">
+      <div class="fg">
+        <label class="fl">Upload PDF</label>
+        <div class="upzone" onclick="pickF('pdf-inp')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <p>Tap to select a PDF file</p>
+          <small>Study materials, question papers, etc.</small>
+        </div>
+        <div id="pdf-nm" style="display:none;font-size:.8rem;color:var(--green);margin-top:8px;font-weight:700;"></div>
+        <input type="file" id="pdf-inp" accept="application/pdf" style="display:none" onchange="onPdf(event)">
+      </div>
+    </div>
+
+    <!-- ═══ MIXED: Text + Images together ═══ -->
+    <div id="nf-mixed" style="display:none">
+      <div class="fg">
+        <label class="fl">Write your notes</label>
+        <textarea class="fi" id="i-nmixed-text" placeholder="Write your notes here… diagrams, explanations, anything!" style="min-height:120px;"></textarea>
+      </div>
+      <div class="mixed-divider"><span>📷 Attach Images</span></div>
+      <div class="fg">
+        <div class="img-src-row">
+          <div class="img-src-btn" onclick="pickF('mixed-cam')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Camera</span>
+          </div>
+          <div class="img-src-btn" onclick="pickF('mixed-gallery')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Gallery</span>
+          </div>
+          <div class="img-src-btn" onclick="pickF('mixed-files')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>Files</span>
+          </div>
+        </div>
+        <input type="file" id="mixed-cam" accept="image/*" capture="environment" style="display:none" onchange="onImgFiles(event,'mixed')">
+        <input type="file" id="mixed-gallery" accept="image/*" multiple style="display:none" onchange="onImgFiles(event,'mixed')">
+        <input type="file" id="mixed-files" accept="image/*,image/heic,image/heif" multiple style="display:none" onchange="onImgFiles(event,'mixed')">
+        <div class="img-grid" id="mixed-img-grid" style="display:none"></div>
+        <div id="mixed-img-count" class="img-count-badge" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="fl">Tags</label>
+      <div class="tagsel">
+        <div class="tagopt" onclick="togTag(this,'important')">#important</div>
+        <div class="tagopt" onclick="togTag(this,'formula')">#formula</div>
+        <div class="tagopt" onclick="togTag(this,'revise')">#revise</div>
+        <div class="tagopt" onclick="togTag(this,'exam')">#exam</div>
+        <div class="tagopt" onclick="togTag(this,'theory')">#theory</div>
+        <div class="tagopt" onclick="togTag(this,'definition')">#definition</div>
+      </div>
+    </div>
+    <div class="brow">
+      <button class="btn btn-g" onclick="cancelNoteSheet()" style="flex:.8">Cancel</button>
+      <button class="btn btn-p" id="sh-note-btn" onclick="saveNote()" style="flex:1.2">💾 Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- Backup / Restore Sheet -->
+<div class="overlay" id="sh-backup">
+  <div class="sheet">
+    <div class="shdl"></div>
+    <div class="shtitle">📦 Backup & Restore</div>
+    <div class="offline-mode-card">
+      <div class="icon">💾</div>
+      <h4>100% Offline Storage</h4>
+      <p>All your notes are stored locally on this device. Export a backup to keep a copy safe, or to transfer to another device.</p>
+    </div>
+    <div class="backup-stats" id="backup-stats-row">
+      <div class="backup-stat"><div class="backup-stat-n" id="bk-subs">0</div><div class="backup-stat-l">Subjects</div></div>
+      <div class="backup-stat"><div class="backup-stat-n" id="bk-chaps">0</div><div class="backup-stat-l">Chapters</div></div>
+      <div class="backup-stat"><div class="backup-stat-n" id="bk-notes">0</div><div class="backup-stat-l">Notes</div></div>
+      <div class="backup-stat"><div class="backup-stat-n" id="bk-size">0 KB</div><div class="backup-stat-l">Size</div></div>
+    </div>
+    <div class="backup-card">
+      <div class="backup-card-title"><span style="font-size:1.2rem">📤</span> Export Backup</div>
+      <div class="backup-card-desc">Download all your notes, subjects, chapters and images as a single JSON file.</div>
+      <button class="btn btn-p btn-fw" onclick="exportData()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Backup (JSON)
+      </button>
+    </div>
+    <div class="backup-card">
+      <div class="backup-card-title"><span style="font-size:1.2rem">📥</span> Restore from Backup</div>
+      <div class="backup-card-desc">Select a previously exported JSON backup file. Choose to <b>merge</b> or <b>replace</b> your data.</div>
+      <div id="import-preview" style="display:none;background:var(--surf);border:1px solid var(--bdr);border-radius:11px;padding:12px;margin-bottom:12px;">
+        <div style="font-size:.78rem;font-weight:700;color:var(--tx2);margin-bottom:6px;">📋 File preview:</div>
+        <div id="import-preview-content" style="font-size:.8rem;color:var(--tx);line-height:1.7;"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-g btn-fw" onclick="pickF('import-inp')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Choose Backup File
+        </button>
+        <div id="import-action-btns" style="display:none;flex-direction:column;gap:8px;">
+          <button class="btn btn-success btn-fw" onclick="doImport('merge')">➕ Merge with existing data</button>
+          <button class="btn btn-d btn-fw" onclick="doImport('replace')">🔄 Replace all data</button>
+        </div>
+      </div>
+      <input type="file" id="import-inp" accept=".json,application/json" style="display:none" onchange="previewImport(event)">
+    </div>
+    <div style="text-align:center;font-size:.7rem;color:var(--tx3);margin-top:8px;padding-bottom:4px;">
+      Tip: Export regularly to avoid data loss
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirm-icon">⚠️</div>
+    <div class="confirm-title" id="confirm-title">Are you sure?</div>
+    <div class="confirm-msg" id="confirm-msg">This action cannot be undone.</div>
+    <div class="confirm-btns">
+      <button class="btn btn-g btn-fw" onclick="confirmReject()">Cancel</button>
+      <button class="btn btn-d btn-fw" id="confirm-ok-btn" onclick="confirmAccept()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+const S={
+  user:{name:'Student'},subjects:[],chapters:[],notes:[],
+  curSub:null,curChap:null,curNote:null,
+  sec:'dash',ntype:'text',tags:[],color:'#4f8cff',
+  imgList:[],        // for image-only notes
+  mixedImgList:[],   // for mixed notes
+  pdfName:null,pdfData:null,nf:'all',rf:'all',theme:'dark',
+  editNoteId:null, editSubId:null, _editChapId:null,
+};
+const COLORS=['#4f8cff','#9b7bff','#2dd4bf','#ff8c42','#ff70b0','#ffc94a','#ff5f5f','#3ecf8e','#38bdf8','#e879f9'];
+const TICON={text:'📝',formula:'🔢',image:'🖼',pdf:'📄',mixed:'📝🖼'};
+const TLBL={text:'Text',formula:'Formula',image:'Image',pdf:'PDF',mixed:'Text + Image'};
+const TCLS={text:'bt',formula:'bf',image:'bi',pdf:'bp',mixed:'bm'};
+const TIBG={
+  text:'color-mix(in srgb,var(--blue) 15%,var(--surf2))',
+  formula:'color-mix(in srgb,var(--teal) 15%,var(--surf2))',
+  image:'color-mix(in srgb,var(--orange) 15%,var(--surf2))',
+  pdf:'color-mix(in srgb,var(--red) 15%,var(--surf2))',
+  mixed:'color-mix(in srgb,var(--pink) 15%,var(--surf2))'
+};
+
+let _pendingImport = null;
+
+// ═══════════════════════════════════════════════
+// LOCAL STORAGE
+// ═══════════════════════════════════════════════
+function persist(){
+  try{
+    localStorage.setItem('sv:data',JSON.stringify({subjects:S.subjects,chapters:S.chapters,notes:S.notes,userName:S.user.name}));
+    checkStorageWarn();
+  }catch(e){
+    if(e.name==='QuotaExceededError'||e.code===22){
+      g('storage-warn').style.display='block';
+      g('storage-warn-msg').textContent='⚠️ Local storage is FULL. Export your backup in Settings, then delete large PDF/image notes.';
+      toast('⚠️ Storage full! Export a backup in Settings.');
+    }
+  }
+}
+function hydrate(){
+  try{
+    const d=JSON.parse(localStorage.getItem('sv:data')||'{}');
+    S.subjects=d.subjects||[];
+    S.chapters=d.chapters||[];
+    S.notes=d.notes||[];
+    if(d.userName) S.user.name=d.userName;
+  }catch(e){S.subjects=[];S.chapters=[];S.notes=[];}
+}
+function checkStorageWarn(){
+  try{
+    const raw=localStorage.getItem('sv:data')||'';
+    const total=raw.length*2;
+    const pct=total/(5*1024*1024)*100;
+    const warn=g('storage-warn');
+    const label=g('storage-info-label');
+    const mb=(total/1024/1024).toFixed(2);
+    if(label) label.textContent=`${mb} MB used of ~5 MB`;
+    if(pct>70){
+      warn.style.display='block';
+      g('storage-warn-msg').textContent=`⚠️ Storage ${Math.round(pct)}% full (${mb} MB / 5 MB). Export a backup in Settings.`;
+    }else{
+      if(warn) warn.style.display='none';
+    }
+  }catch(e){}
+}
+function showStorageInfo(){
+  checkStorageWarn();
+  const label = g('storage-info-label');
+  try{
+    const raw = localStorage.getItem('sv:data')||'';
+    const usedKB = (raw.length * 2 / 1024).toFixed(0);
+    const usedMB = (raw.length * 2 / 1024 / 1024).toFixed(2);
+    const limitMB = 10;
+    const pct = Math.min(100, Math.round((raw.length*2) / (limitMB*1024*1024) * 100));
+    const display = usedKB < 1024 ? usedKB+' KB' : usedMB+' MB';
+    if(label) label.textContent = display+' used of ~'+limitMB+' MB ('+pct+'%)';
+    if(navigator.storage && navigator.storage.estimate){
+      navigator.storage.estimate().then(({usage,quota})=>{
+        const uMB = (usage/1024/1024).toFixed(2);
+        const qMB = (quota/1024/1024).toFixed(0);
+        const qGB = (quota/1024/1024/1024).toFixed(1);
+        const qDisplay = quota > 1024*1024*1024 ? qGB+' GB' : qMB+' MB';
+        const pct2 = quota ? Math.round(usage/quota*100) : 0;
+        if(label) label.textContent = uMB+' MB used · '+qDisplay+' available ('+pct2+'%)';
+      });
+    }
+  }catch(e){ if(label) label.textContent = 'Tap to check storage'; }
+}
+function clearAllData(){
+  showConfirm('⚠️','Clear All Data?',`This will permanently delete all ${S.subjects.length} subjects, ${S.chapters.length} chapters, and ${S.notes.length} notes. This CANNOT be undone. Export a backup first!`,'Delete Everything',()=>{
+    S.subjects=[];S.chapters=[];S.notes=[];
+    try{localStorage.removeItem('sv:data');}catch(e){}
+    checkStorageWarn();
+    rdash();goto('dash');
+    toast('🗑 All data cleared');
+  });
+}
+
+// ═══════════════════════════════════════════════
+// EXPORT / IMPORT
+// ═══════════════════════════════════════════════
+function exportData(){
+  const data={subjects:S.subjects,chapters:S.chapters,notes:S.notes,_exported:new Date().toISOString(),_version:4,_app:'StudyVault'};
+  const json=JSON.stringify(data,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const date=new Date().toISOString().slice(0,10);
+  a.href=url;a.download=`studyvault-backup-${date}.json`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  toast(`📥 Backup downloaded (${Math.round(json.length/1024)} KB)`);
+}
+function previewImport(e){
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(!Array.isArray(d.subjects)||!Array.isArray(d.chapters)||!Array.isArray(d.notes)){
+        toast('⚠️ Invalid backup file — missing required fields');return;
+      }
+      _pendingImport=d;
+      g('import-preview-content').innerHTML=`<b>📂 ${d.subjects.length}</b> subjects &nbsp;·&nbsp; <b>📖 ${d.chapters.length}</b> chapters &nbsp;·&nbsp; <b>📝 ${d.notes.length}</b> notes<br><span style="color:var(--tx3)">Exported: ${d._exported?new Date(d._exported).toLocaleString():'Unknown'}</span>`;
+      g('import-preview').style.display='block';
+      g('import-action-btns').style.display='flex';
+      toast('✅ Backup file loaded — choose import mode below');
+    }catch(err){toast('⚠️ Could not read backup file');_pendingImport=null;}
+  };
+  r.readAsText(file);
+}
+function doImport(mode){
+  if(!_pendingImport){toast('⚠️ No file selected');return;}
+  const d=_pendingImport;
+  if(mode==='replace'){
+    showConfirm('🔄','Replace All Data?',`This will DELETE your current ${S.notes.length} notes and replace with ${d.notes.length} notes from the backup.`,'Replace',()=>{
+      S.subjects=d.subjects;S.chapters=d.chapters;S.notes=d.notes;
+      persist();_pendingImport=null;resetImportUI();
+      rdash();closeSh('sh-backup');
+      toast(`✅ Restored ${d.notes.length} notes!`);
+    });
+  }else{
+    const existingNoteIds=new Set(S.notes.map(n=>n.id));
+    const existingChapIds=new Set(S.chapters.map(c=>c.id));
+    const existingSubIds=new Set(S.subjects.map(s=>s.id));
+    let addedSubs=0,addedNotes=0;
+    d.subjects.forEach(s=>{if(!existingSubIds.has(s.id)){S.subjects.push(s);addedSubs++;}});
+    d.chapters.forEach(c=>{if(!existingChapIds.has(c.id))S.chapters.push(c);});
+    d.notes.forEach(n=>{if(!existingNoteIds.has(n.id)){S.notes.push(n);addedNotes++;}});
+    persist();_pendingImport=null;resetImportUI();
+    rdash();closeSh('sh-backup');
+    toast(`✅ Merged: +${addedSubs} subjects, +${addedNotes} notes`);
+  }
+}
+function resetImportUI(){
+  g('import-preview').style.display='none';
+  g('import-preview-content').innerHTML='';
+  g('import-action-btns').style.display='none';
+  _pendingImport=null;
+}
+
+// ═══════════════════════════════════════════════
+// CONFIRM DIALOG
+// ═══════════════════════════════════════════════
+let _confirmCb=null;
+function showConfirm(icon,title,msg,okLabel,cb,okColor='var(--red)'){
+  g('confirm-icon').textContent=icon;
+  g('confirm-title').textContent=title;
+  g('confirm-msg').textContent=msg;
+  g('confirm-ok-btn').textContent=okLabel;
+  g('confirm-ok-btn').style.background='color-mix(in srgb,'+okColor+' 12%,transparent)';
+  g('confirm-ok-btn').style.color=okColor;
+  g('confirm-ok-btn').style.borderColor='color-mix(in srgb,'+okColor+' 30%,transparent)';
+  _confirmCb=cb;
+  g('confirm-overlay').classList.add('open');
+}
+function confirmAccept(){g('confirm-overlay').classList.remove('open');if(_confirmCb)_confirmCb();_confirmCb=null;}
+function confirmReject(){g('confirm-overlay').classList.remove('open');_confirmCb=null;}
+
+// ═══════════════════════════════════════════════
+// DEMO SEED
+// ═══════════════════════════════════════════════
+function seedDemo(){
+  const subs=[
+    {id:uid(),name:'Economics',icon:'📈',color:'#4f8cff'},
+    {id:uid(),name:'Statistics',icon:'📊',color:'#3ecf8e'},
+    {id:uid(),name:'Commerce',icon:'💼',color:'#ff8c42'},
+    {id:uid(),name:'English',icon:'📖',color:'#ff70b0'}
+  ];
+  S.subjects=subs;
+  const chs=[
+    {id:uid(),subId:subs[0].id,name:'Demand'},
+    {id:uid(),subId:subs[0].id,name:'Supply'},
+    {id:uid(),subId:subs[0].id,name:'Elasticity'},
+    {id:uid(),subId:subs[1].id,name:'Correlation'},
+    {id:uid(),subId:subs[1].id,name:'Index Numbers'}
+  ];
+  S.chapters=chs;
+  S.notes=[
+    {id:uid(),chId:chs[0].id,title:'Law of Demand',type:'text',content:'The law of demand states that as price increases, quantity demanded decreases — an inverse relationship, assuming all other factors remain constant (ceteris paribus).',tags:['theory','definition'],fav:true,date:new Date().toISOString()},
+    {id:uid(),chId:chs[0].id,title:'Demand Function',type:'formula',content:'Qd = a - bP\n\nWhere:\n  Qd = Quantity demanded\n  a  = intercept\n  b  = slope (price sensitivity)\n  P  = Price\n\nExample:\n  Qd = 100 - 5P\n  P=10  →  Qd = 50\n  P=5   →  Qd = 75',tags:['formula','revise'],fav:false,date:new Date().toISOString()},
+    {id:uid(),chId:chs[4].id,title:"Laspeyre's Index",type:'formula',content:"L = P₀₁ = (Σp₁q₀ / Σp₀q₀) × 100\n\nUses base-year quantities as weights.",tags:['formula','important','exam'],fav:true,date:new Date().toISOString()},
+    {id:uid(),chId:chs[4].id,title:"Fisher's Ideal Index",type:'formula',content:"F = √(L × P)\n\nGeometric mean of Laspeyre's & Paasche's.\nSatisfies time & factor reversal tests.",tags:['formula','revise','exam'],fav:true,date:new Date().toISOString()},
+  ];
+  persist();rdash();
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+const NAV_MAP={dash:'nb-dash',sub:'nb-sub',fav:'nb-fav',settings:'nb-settings'};
+const NAV_HISTORY=[];
+
+function goto(s, pushHistory=true){
+  if(pushHistory && S.sec && S.sec!==s){
+    NAV_HISTORY.push({sec:S.sec, curSub:S.curSub, curChap:S.curChap, curNote:S.curNote});
+    if(NAV_HISTORY.length>30) NAV_HISTORY.shift();
+  }
+  document.querySelectorAll('.sec').forEach(x=>x.classList.remove('on'));
+  g('s-'+s).classList.add('on');
+  document.querySelectorAll('.nb[id]').forEach(x=>x.classList.remove('on'));
+  if(NAV_MAP[s]){const nb=g(NAV_MAP[s]);if(nb)nb.classList.add('on');}
+  S.sec=s;
+  if(s!=='srch') g('gsearch').value='';
+  if(s==='dash') rdash();
+  if(s==='sub') rAllSubs();
+  if(s==='fav') rFavs();
+  if(s==='rev') rRev();
+  if(s==='settings'){updateProfileUI();showStorageInfo();}
+  updateBackBtn();
+}
+
+function goBack(){
+  if(NAV_HISTORY.length===0){goto('dash',false);return;}
+  const prev=NAV_HISTORY.pop();
+  S.curSub=prev.curSub;S.curChap=prev.curChap;S.curNote=prev.curNote;
+  const s=prev.sec;
+  document.querySelectorAll('.sec').forEach(x=>x.classList.remove('on'));
+  g('s-'+s)?.classList.add('on');
+  document.querySelectorAll('.nb[id]').forEach(x=>x.classList.remove('on'));
+  if(NAV_MAP[s]){const nb=g(NAV_MAP[s]);if(nb)nb.classList.add('on');}
+  S.sec=s;
+  if(s!=='srch') g('gsearch').value='';
+  if(s==='dash') rdash();
+  else if(s==='sub') rAllSubs();
+  else if(s==='chap'&&S.curSub){
+    const sub=S.subjects.find(x=>x.id===S.curSub);
+    if(sub){
+      g('chap-title').textContent=sub.name;
+      const bcChap=g('bc-chap');bcChap.innerHTML='';
+      const homeSpan=document.createElement('span');homeSpan.className='bci';homeSpan.textContent='Home';homeSpan.onclick=()=>goto('dash');
+      const sep=document.createElement('span');sep.className='bcsep';sep.textContent='›';
+      const curSpan=document.createElement('span');curSpan.className='bccur';curSpan.textContent=sub.name;
+      bcChap.appendChild(homeSpan);bcChap.appendChild(sep);bcChap.appendChild(curSpan);
+      rChaps();
+    }
+  }
+  else if(s==='notes'&&S.curChap){
+    const ch=S.chapters.find(x=>x.id===S.curChap);
+    const sub=ch?S.subjects.find(x=>x.id===ch.subId):null;
+    if(ch){
+      g('notes-title').textContent=ch.name;
+      const bcNotes=g('bc-notes');bcNotes.innerHTML='';
+      const h2=document.createElement('span');h2.className='bci';h2.textContent='Home';h2.onclick=()=>goto('dash');
+      const s1=document.createElement('span');s1.className='bcsep';s1.textContent='›';
+      const ss=document.createElement('span');ss.className='bci';ss.textContent=sub?.name||'';ss.onclick=()=>openSub(S.curSub);
+      const s2=document.createElement('span');s2.className='bcsep';s2.textContent='›';
+      const cc=document.createElement('span');cc.className='bccur';cc.textContent=ch.name;
+      bcNotes.appendChild(h2);bcNotes.appendChild(s1);bcNotes.appendChild(ss);bcNotes.appendChild(s2);bcNotes.appendChild(cc);
+      S.nf='all';
+      document.querySelectorAll('#nchips .chip').forEach((c,i)=>c.classList.toggle('on',i===0));
+      rNotes();
+    }
+  }
+  else if(s==='detail'&&S.curNote){
+    const n=S.notes.find(x=>x.id===S.curNote);
+    if(n) openNote(n.id,false);
+    else goto('dash',false);
+  }
+  else if(s==='fav') rFavs();
+  else if(s==='rev') rRev();
+  else if(s==='settings'){updateProfileUI();showStorageInfo();}
+  updateBackBtn();
+}
+
+function updateBackBtn(){
+  let bb=g('topbar-back');
+  if(!bb){
+    bb=document.createElement('button');
+    bb.id='topbar-back';
+    bb.className='tbtn';
+    bb.style.cssText='flex-shrink:0;';
+    bb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>';
+    bb.onclick=goBack;
+    const topbar=document.querySelector('.topbar');
+    if(topbar) topbar.insertBefore(bb, topbar.firstChild);
+  }
+  const drilldownSecs = ['chap','notes','detail','srch'];
+  const canGoBack = NAV_HISTORY.length>0 && drilldownSecs.includes(S.sec);
+  bb.style.display = canGoBack ? 'grid' : 'none';
+}
+
+function openSub(id){
+  S.curSub=id;
+  const sub=S.subjects.find(x=>x.id===id);
+  g('chap-title').textContent=sub?.name||'Chapters';
+  const bcChap=g('bc-chap');bcChap.innerHTML='';
+  const homeSpan=document.createElement('span');homeSpan.className='bci';homeSpan.textContent='Home';homeSpan.onclick=()=>goto('dash');
+  const sep=document.createElement('span');sep.className='bcsep';sep.textContent='›';
+  const curSpan=document.createElement('span');curSpan.className='bccur';curSpan.textContent=sub?.name||'';
+  bcChap.appendChild(homeSpan);bcChap.appendChild(sep);bcChap.appendChild(curSpan);
+  rChaps();goto('chap');
+}
+function openChap(id){
+  S.curChap=id;
+  const ch=S.chapters.find(x=>x.id===id);
+  // FIX6: derive sub directly from ch.subId, not stale S.curSub
+  if(ch) S.curSub=ch.subId;
+  const sub=ch?S.subjects.find(x=>x.id===ch.subId):null;
+  g('notes-title').textContent=ch?.name||'Notes';
+  const bcNotes=g('bc-notes');bcNotes.innerHTML='';
+  const homeSpan=document.createElement('span');homeSpan.className='bci';homeSpan.textContent='Home';homeSpan.onclick=()=>goto('dash');
+  const sep1=document.createElement('span');sep1.className='bcsep';sep1.textContent='›';
+  const subSpan=document.createElement('span');subSpan.className='bci';subSpan.textContent=sub?.name||'';subSpan.onclick=()=>openSub(S.curSub);
+  const sep2=document.createElement('span');sep2.className='bcsep';sep2.textContent='›';
+  const curSpan=document.createElement('span');curSpan.className='bccur';curSpan.textContent=ch?.name||'';
+  bcNotes.appendChild(homeSpan);bcNotes.appendChild(sep1);bcNotes.appendChild(subSpan);bcNotes.appendChild(sep2);bcNotes.appendChild(curSpan);
+  S.nf='all';
+  document.querySelectorAll('#nchips .chip').forEach((c,i)=>c.classList.toggle('on',i===0));
+  rNotes();goto('notes');
+}
+function openNote(id, pushHistory=true){
+  S.curNote=id;
+  const n=S.notes.find(x=>x.id===id);if(!n)return;
+  const ch=S.chapters.find(x=>x.id===n.chId);
+  if(ch){S.curSub=ch.subId;S.curChap=ch.id;}
+  const sub=ch?S.subjects.find(x=>x.id===ch.subId):null;
+  const bcDetail=g('bc-detail');bcDetail.innerHTML='';
+  const homeSpan=document.createElement('span');homeSpan.className='bci';homeSpan.textContent='Home';homeSpan.onclick=()=>goto('dash');
+  bcDetail.appendChild(homeSpan);
+  if(sub){
+    const sep=document.createElement('span');sep.className='bcsep';sep.textContent='›';
+    const subSpan=document.createElement('span');subSpan.className='bci';subSpan.textContent=sub.name;subSpan.onclick=()=>openSub(sub.id);
+    bcDetail.appendChild(sep);bcDetail.appendChild(subSpan);
+  }
+  if(ch){
+    const sep=document.createElement('span');sep.className='bcsep';sep.textContent='›';
+    const chSpan=document.createElement('span');chSpan.className='bci';chSpan.textContent=ch.name;chSpan.onclick=()=>openChap(ch.id);
+    bcDetail.appendChild(sep);bcDetail.appendChild(chSpan);
+  }
+  const sep=document.createElement('span');sep.className='bcsep';sep.textContent='›';
+  const curSpan=document.createElement('span');curSpan.className='bccur';curSpan.textContent=n.title;
+  bcDetail.appendChild(sep);bcDetail.appendChild(curSpan);
+  rDetail(n);goto('detail', pushHistory);
+}
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+function setGreet(){
+  const h=new Date().getHours();
+  g('hgreet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' 👋';
+  g('hname').textContent=S.user.name||'Student';
+}
+function updateProfileUI(){
+  const tl=g('theme-label');
+  if(tl) tl.textContent=S.theme==='dark'?'Dark mode':'Light mode';
+  const pn=g('profile-name-display');
+  if(pn) pn.textContent=S.user.name||'Student';
+  setGreet();
+}
+function startEditName(){
+  const row=g('name-edit-row');const inp=g('i-username');
+  if(!row||!inp)return;
+  inp.value=S.user.name||'';
+  row.style.display='block';
+  setTimeout(()=>inp.focus(),60);
+}
+function saveUserName(){
+  const inp=g('i-username');if(!inp)return;
+  const val=inp.value.trim();
+  if(!val){toast('⚠️ Enter a name');return;}
+  S.user.name=val;persist();
+  g('name-edit-row').style.display='none';
+  updateProfileUI();setGreet();
+  toast('✅ Name updated!');
+}
+
+function rdash(){
+  g('st0').textContent=S.subjects.length;
+  g('st1').textContent=S.notes.length;
+  g('st2').textContent=S.notes.filter(n=>n.fav).length;
+  const sc=g('sub-scroll');sc.innerHTML='';
+  S.subjects.forEach(s=>{
+    const nc=S.notes.filter(n=>{const c=S.chapters.find(x=>x.id===n.chId);return c&&c.subId===s.id;}).length;
+    const el=document.createElement('div');
+    el.className='scard';el.style.cssText=`--clr:${s.color}`;
+    el.onclick=()=>openSub(s.id);
+    el.innerHTML=`<span class="sico">${s.icon}</span><div class="sname">${esc(s.name)}</div><div class="scnt">${nc} note${nc!==1?'s':''}</div><div class="prog"><div class="progf" style="background:${s.color};width:${Math.min(100,(nc/8)*100)}%"></div></div>`;
+    sc.appendChild(el);
+  });
+  sc.insertAdjacentHTML('beforeend',`<div class="add-scard" onclick="openSh('sh-sub')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>New Subject</span></div>`);
+  const rec=[...S.notes].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+  g('recent').innerHTML=rec.length?rec.map(n=>ncard(n,true)).join(''):`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><h3>No notes yet</h3><p>Create a subject → chapter → then tap + to add your first note.</p></div>`;
+}
+function rAllSubs(){
+  const d=g('all-sub');d.innerHTML='';
+  S.subjects.forEach(s=>{
+    const nc=S.notes.filter(n=>{const c=S.chapters.find(x=>x.id===n.chId);return c&&c.subId===s.id;}).length;
+    const el=document.createElement('div');
+    el.className='scard';el.style.cssText=`--clr:${s.color};flex:0 0 calc(50% - 5.5px);`;
+    el.onclick=()=>openSub(s.id);
+    el.innerHTML=`<span class="sico">${s.icon}</span><div class="sname">${esc(s.name)}</div><div class="scnt">${nc} notes</div><div class="prog"><div class="progf" style="background:${s.color};width:${Math.min(100,(nc/8)*100)}%"></div></div>`;
+    d.appendChild(el);
+  });
+  const a=document.createElement('div');
+  a.className='add-scard';a.style.cssText='flex:0 0 calc(50% - 5.5px);min-height:118px;';
+  a.onclick=()=>openSh('sh-sub');
+  a.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>New Subject</span>`;
+  d.appendChild(a);
+}
+function rChaps(){
+  const sub=S.subjects.find(x=>x.id===S.curSub);
+  const chs=S.chapters.filter(x=>x.subId===S.curSub);
+  const list=g('chap-list');list.innerHTML='';
+  if(chs.length){
+    chs.forEach(ch=>{
+      const nc=S.notes.filter(n=>n.chId===ch.id).length;
+      const row=document.createElement('div');
+      row.className='crow';
+      row.innerHTML=`<div class="cdot" style="--clr:${sub?.color||'var(--blue)'}"></div><div class="cname">${esc(ch.name)}</div><div class="ccnt">${nc} note${nc!==1?'s':''}</div><div class="crow-actions"><div class="crow-action-btn" id="ebtn-${ch.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div class="crow-action-btn del" id="dbtn-${ch.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></div></div>`;
+      row.onclick=()=>openChap(ch.id);
+      row.querySelector('#ebtn-'+ch.id).onclick=e=>{e.stopPropagation();editChap(ch.id);};
+      row.querySelector('#dbtn-'+ch.id).onclick=e=>{e.stopPropagation();deleteChap(ch.id);};
+      list.appendChild(row);
+    });
+  }else{
+    list.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><h3>No chapters yet</h3><p>Create your first chapter to start adding notes.</p></div>`;
+  }
+  list.insertAdjacentHTML('beforeend',`<div class="addrow" onclick="openSh('sh-chap')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Add Chapter</div>`);
+}
+function rNotes(){
+  let notes=S.notes.filter(n=>n.chId===S.curChap);
+  if(S.nf!=='all') notes=notes.filter(n=>n.type===S.nf);
+  const list=g('notes-list');
+  list.innerHTML=notes.length?notes.map(n=>ncard(n)).join(''):`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><h3>No notes here</h3><p>Tap the + button to add your first note to this chapter.</p></div>`;
+  list.insertAdjacentHTML('beforeend',`<div class="addrow" onclick="openSh('sh-note')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Add Note</div>`);
+}
+
+function ncard(n, showPath){
+  const ch=S.chapters.find(x=>x.id===n.chId);
+  const sub=ch?S.subjects.find(x=>x.id===ch.subId):null;
+  const path=showPath&&ch&&sub?`<div class="path-hint">${esc(sub.name)} › ${esc(ch.name)}</div>`:'';
+  const tags=(n.tags||[]).map(t=>`<span class="tg ${t}">#${t}</span>`).join('');
+
+  let prevHtml='';
+
+  if(n.type==='mixed'){
+    // Show text snippet
+    const textSnippet=(n.content||'').slice(0,70);
+    const imgs=n.images&&n.images.length?n.images:[];
+    const MAX_THUMBS=3;
+    let thumbsHtml='';
+    if(imgs.length){
+      const shown=imgs.slice(0,MAX_THUMBS);
+      thumbsHtml='<div class="ncard-thumbs">';
+      shown.forEach((src,i)=>{
+        thumbsHtml+=`<img class="ncard-thumb" src="${src}" alt="img ${i+1}">`;
+      });
+      if(imgs.length>MAX_THUMBS){
+        thumbsHtml+=`<div class="ncard-thumb-more">+${imgs.length-MAX_THUMBS}</div>`;
+      }
+      thumbsHtml+='</div>';
+    }
+    prevHtml=`<div class="ncard-prev">${esc(textSnippet)}</div>${thumbsHtml}`;
+  } else {
+    const imgCount=(n.images||[]).length||(n.imgData?1:0);
+    const prev=n.type==='text'?(n.content||'').slice(0,80):
+                n.type==='formula'?(n.content||'').split('\n')[0].slice(0,55):
+                n.type==='image'?`📷 ${imgCount} image${imgCount!==1?'s':''} attached`:
+                '📄 PDF document attached';
+    prevHtml=`<div class="ncard-prev">${esc(prev)}</div>`;
+  }
+
+  return`<div class="ncard" onclick="openNote('${n.id}')">
+    <div class="ncard-ico" style="background:${TIBG[n.type]}">${TICON[n.type]}</div>
+    <div class="ncard-body">
+      <div class="ncard-title">${esc(n.title)}</div>
+      ${prevHtml}
+      ${path}
+      <div class="ncard-meta"><span class="bdg ${TCLS[n.type]}">${TLBL[n.type]}</span>${tags}<span class="ndate">${fdate(n.date)}</span></div>
+    </div>
+    <div class="nfav ${n.fav?'on':''}" onclick="event.stopPropagation();tapFav('${n.id}',this)">
+      <svg viewBox="0 0 24 24" fill="${n.fav?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </div>
+  </div>`;
+}
+
+function rFavs(){
+  const favs=S.notes.filter(n=>n.fav);
+  g('fav-list').innerHTML=favs.length?favs.map(n=>ncard(n,true)).join(''):`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><h3>No starred notes</h3><p>Tap ⭐ on any note to save it here for quick access.</p></div>`;
+}
+function rRev(){
+  let notes;
+  if(S.rf==='all') notes=S.notes.filter(n=>n.fav||(n.tags||[]).includes('revise')||(n.tags||[]).includes('formula'));
+  else if(S.rf==='favorite') notes=S.notes.filter(n=>n.fav);
+  else notes=S.notes.filter(n=>(n.tags||[]).includes(S.rf));
+  g('rev-list').innerHTML=notes.length?notes.map(n=>ncard(n,true)).join(''):`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><h3>Nothing to revise</h3><p>Tag notes with #revise, #formula or star them to see them here.</p></div>`;
+}
+
+function rDetail(n){
+  let body='';
+  if(n.type==='text'){
+    body=`<div class="cbox">${esc(n.content||'')}</div>`;
+  }else if(n.type==='formula'){
+    body=`<div class="cbox"><div class="fbox">${esc(n.content||'')}</div></div>`;
+  }else if(n.type==='mixed'){
+    // ── MIXED: Show text block + images together ──
+    const imgs=n.images&&n.images.length?n.images:[];
+    // FIX13: only render text block if there's actual content
+    const textBlock=n.content&&n.content.trim()
+      ?`<div class="mixed-content-block">${esc(n.content)}</div>`
+      :'';
+    let imgsBlock='';
+    if(imgs.length){
+      const thumbs=imgs.map((src,i)=>`<div onclick="openLightbox(${i},'${n.id}')" style="border-radius:10px;overflow:hidden;aspect-ratio:1;cursor:zoom-in;background:var(--surf2)"><img src="${src}" style="width:100%;height:100%;object-fit:cover" alt="img ${i+1}"></div>`).join('');
+      const layout=imgs.length===1
+        ?`<img src="${imgs[0]}" style="width:100%;border-radius:var(--r);cursor:zoom-in" onclick="openLightbox(0,'${n.id}')" alt="${esc(n.title)}">`
+        :`<div style="display:grid;grid-template-columns:repeat(${Math.min(imgs.length,3)},1fr);gap:7px">${thumbs}</div>`;
+      imgsBlock=`<div class="mixed-images-block">
+        <div class="mixed-images-label">📷 ${imgs.length} Image${imgs.length!==1?'s':''}</div>
+        ${layout}
+        ${imgs.length>1?`<div style="font-size:.72rem;color:var(--tx2);margin-top:6px;text-align:center">Tap any image to view full size</div>`:''}
+      </div>`;
+    }else if(!textBlock){
+      imgsBlock=`<div style="background:var(--surf2);border:1.5px dashed var(--bdr2);border-radius:var(--r);padding:18px;text-align:center;color:var(--tx3);font-size:.8rem;font-weight:600;">No content yet</div>`;
+    }
+    body=textBlock+imgsBlock;
+  }else if(n.type==='image'){
+    const imgs=n.images&&n.images.length?n.images:(n.imgData?[n.imgData]:[]);
+    if(!imgs.length){body=`<div class="cbox" style="text-align:center;color:var(--tx2);padding:30px">🖼 No images attached</div>`;}
+    else if(imgs.length===1){body=`<img class="dimg" src="${imgs[0]}" alt="${esc(n.title)}" style="cursor:zoom-in" onclick="openLightbox(0,'${n.id}')">`;}
+    else{const thumbs=imgs.map((src,i)=>`<div onclick="openLightbox(${i},'${n.id}')" style="border-radius:10px;overflow:hidden;aspect-ratio:1;cursor:zoom-in;background:var(--surf2)"><img src="${src}" style="width:100%;height:100%;object-fit:cover" alt="img ${i+1}"></div>`).join('');body=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">${thumbs}</div><div style="font-size:.74rem;color:var(--tx2);margin-top:7px;text-align:center">📷 ${imgs.length} images — tap to view full size</div>`;}
+  }else{
+    const hasPdf=!!(n.pdfData);
+    body=`<div class="pdfbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <p>${esc(n.pdfName||'PDF Document')}</p>
+      <small style="margin-bottom:14px;display:block">${esc(n.title)}</small>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        ${hasPdf?`<button class="btn btn-p" style="font-size:.82rem;padding:10px 16px" onclick="openFile('${n.id}')">Open PDF</button>
+        <button class="btn btn-g" style="font-size:.82rem;padding:10px 16px" onclick="downloadFile('${n.id}')">Download</button>`:`<div style="font-size:.78rem;color:var(--tx2);padding:8px">File data not available.</div>`}
+      </div>
+    </div>`;
+  }
+
+  const tags=(n.tags||[]).map(t=>`<span class="tg ${t}">#${t}</span>`).join('');
+  g('detail-body').innerHTML=`
+    <div class="dhead">
+      <div class="dtitle">${esc(n.title)}</div>
+      <button class="dfav ${n.fav?'on':''}" id="dfav">
+        <svg viewBox="0 0 24 24" fill="${n.fav?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+    </div>
+    <div class="dmeta">
+      <span class="bdg ${TCLS[n.type]}">${TICON[n.type]} ${TLBL[n.type]}</span>
+      ${tags}
+      <span class="ndate">${fdate(n.date)}</span>
+    </div>
+    ${body}
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-g" style="flex:1;font-size:.82rem;padding:11px" onclick="editNote('${n.id}')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button>
+      <button class="btn btn-g" style="flex:1;font-size:.82rem;padding:11px" onclick="shareNote('${n.id}')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</button>
+      ${(n.type==='image'||n.type==='mixed')?`<button class="btn btn-g" style="flex:1;font-size:.82rem;padding:11px" onclick="downloadAllImgs('${n.id}')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Save Images</button>`:''}
+      <button class="btn btn-d" style="flex:1;font-size:.82rem;padding:11px" onclick="delNote('${n.id}')">🗑 Delete</button>
+    </div>`;
+
+  const dfavBtn=g('dfav');
+  if(dfavBtn){
+    dfavBtn.addEventListener('click',()=>{
+      const note=S.notes.find(x=>x.id===n.id);if(!note)return;
+      note.fav=!note.fav;persist();
+      dfavBtn.classList.toggle('on',note.fav);
+      dfavBtn.querySelector('svg').setAttribute('fill',note.fav?'currentColor':'none');
+      toast(note.fav?'⭐ Starred!':'Unstarred');
+      if(S.sec==='dash') rdash();
+      if(S.sec==='fav') rFavs();
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════
+// SHEETS
+// ═══════════════════════════════════════════════
+function openSh(id){
+  if(id==='sh-sub'){buildColors();S.editSubId=null;g('sh-sub-title').textContent='New Subject';g('sh-sub-btn').textContent='Create Subject';g('i-sname').value='';g('i-sico').value='📚';}
+  if(id==='sh-note') resetNF();
+  if(id==='sh-backup') updateBackupStats();
+  g(id).classList.add('open');
+}
+function closeSh(id){g(id).classList.remove('open');}
+function cancelSubSheet(){S.editSubId=null;g('sh-sub-title').textContent='New Subject';g('sh-sub-btn').textContent='Create Subject';closeSh('sh-sub');}
+function cancelChapSheet(){S._editChapId=null;g('sh-chap-title').textContent='New Chapter';g('sh-chap-btn').textContent='Create Chapter';g('i-cname').value='';closeSh('sh-chap');}
+function cancelNoteSheet(){S.editNoteId=null;resetNF();closeSh('sh-note');}
+
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
+  if(e.target===o){
+    if(o.id==='sh-chap'){S._editChapId=null;g('sh-chap-title').textContent='New Chapter';g('sh-chap-btn').textContent='Create Chapter';g('i-cname').value='';}
+    if(o.id==='sh-sub'){S.editSubId=null;}
+    if(o.id==='sh-note'){S.editNoteId=null;resetNF();}
+    o.classList.remove('open');
+  }
+}));
+
+function smartAdd(){
+  const s=S.sec;
+  if(s==='chap') openSh('sh-chap');
+  else if(s==='notes'||s==='detail') openSh('sh-note');
+  else if((s==='fav'||s==='rev')&&S.curChap) openSh('sh-note');
+  else openSh('sh-sub');
+}
+function updateBackupStats(){
+  if(g('bk-subs')) g('bk-subs').textContent=S.subjects.length;
+  if(g('bk-chaps')) g('bk-chaps').textContent=S.chapters.length;
+  if(g('bk-notes')) g('bk-notes').textContent=S.notes.length;
+  try{const raw=localStorage.getItem('sv:data')||'';const kb=Math.round(raw.length*2/1024);if(g('bk-size')) g('bk-size').textContent=kb>1024?(kb/1024).toFixed(1)+' MB':kb+' KB';}catch(e){}
+}
+
+// ═══════════════════════════════════════════════
+// SAVE / EDIT SUBJECT
+// ═══════════════════════════════════════════════
+function saveSub(){
+  const name=g('i-sname').value.trim(),icon=g('i-sico').value.trim()||'📚';
+  if(!name){toast('⚠️ Enter a subject name');return;}
+  if(S.editSubId){
+    const sub=S.subjects.find(x=>x.id===S.editSubId);
+    if(sub){sub.name=name;sub.icon=icon;sub.color=S.color;}
+    persist();closeSh('sh-sub');S.editSubId=null;
+    toast('✅ Subject updated!');
+    if(S.sec==='chap'){g('chap-title').textContent=name;rChaps();}
+    if(S.sec==='sub') rAllSubs();
+    rdash();
+  }else{
+    S.subjects.push({id:uid(),name,icon,color:S.color});
+    persist();closeSh('sh-sub');
+    toast('✅ Subject created!');
+    if(S.sec==='dash') rdash(); else if(S.sec==='sub') rAllSubs();
+  }
+}
+function editCurrentSub(){
+  const sub=S.subjects.find(x=>x.id===S.curSub);if(!sub)return;
+  S.editSubId=sub.id;S.color=sub.color;buildColors();
+  g('i-sname').value=sub.name;g('i-sico').value=sub.icon;
+  g('sh-sub-title').textContent='Edit Subject';g('sh-sub-btn').textContent='Save Changes';
+  g('sh-sub').classList.add('open');
+}
+function deleteCurrentSub(){
+  const sub=S.subjects.find(x=>x.id===S.curSub);if(!sub)return;
+  const nc=S.notes.filter(n=>{const c=S.chapters.find(x=>x.id===n.chId);return c&&c.subId===sub.id;}).length;
+  showConfirm('🗑','Delete Subject?',`"${sub.name}" and all its chapters and ${nc} note${nc!==1?'s':''} will be permanently deleted.`,'Delete',()=>{
+    const chapIds=S.chapters.filter(c=>c.subId===sub.id).map(c=>c.id);
+    S.notes=S.notes.filter(n=>!chapIds.includes(n.chId));
+    S.chapters=S.chapters.filter(c=>c.subId!==sub.id);
+    S.subjects=S.subjects.filter(x=>x.id!==sub.id);
+    persist();goto('sub');toast('🗑 Subject deleted');
+  });
+}
+
+// ═══════════════════════════════════════════════
+// SAVE / EDIT CHAPTER
+// ═══════════════════════════════════════════════
+function saveChap(){
+  const name=g('i-cname').value.trim();
+  if(!name){toast('⚠️ Enter a chapter name');return;}
+  if(S._editChapId){
+    const ch=S.chapters.find(x=>x.id===S._editChapId);
+    if(ch) ch.name=name;
+    persist();S._editChapId=null;g('sh-chap-title').textContent='New Chapter';g('sh-chap-btn').textContent='Create Chapter';g('i-cname').value='';
+    closeSh('sh-chap');toast('✅ Chapter updated!');rChaps();
+  }else{
+    S.chapters.push({id:uid(),subId:S.curSub,name});
+    persist();g('i-cname').value='';closeSh('sh-chap');toast('✅ Chapter created!');rChaps();
+  }
+}
+function editChap(id){
+  const ch=S.chapters.find(x=>x.id===id);if(!ch)return;
+  S._editChapId=id;g('i-cname').value=ch.name;g('sh-chap-title').textContent='Edit Chapter';g('sh-chap-btn').textContent='Save Changes';
+  g('sh-chap').classList.add('open');
+}
+function deleteChap(id){
+  const ch=S.chapters.find(x=>x.id===id);if(!ch)return;
+  const nc=S.notes.filter(n=>n.chId===id).length;
+  showConfirm('🗑','Delete Chapter?',`"${ch.name}" and its ${nc} note${nc!==1?'s':''} will be permanently deleted.`,'Delete',()=>{
+    S.notes=S.notes.filter(n=>n.chId!==id);S.chapters=S.chapters.filter(x=>x.id!==id);
+    persist();rChaps();toast('🗑 Chapter deleted');
+  });
+}
+function deleteCurrentChap(){deleteChap(S.curChap);goto('chap');}
+
+// ═══════════════════════════════════════════════
+// SAVE / EDIT NOTE  (mixed type included)
+// ═══════════════════════════════════════════════
+function saveNote(){
+  const title=g('i-ntitle').value.trim();
+  if(!title){toast('⚠️ Enter a title');return;}
+  const t=S.ntype;
+
+  if(t==='mixed'){
+    const textContent=g('i-nmixed-text').value;
+    const hasText=textContent.trim().length>0;
+    const hasImages=S.mixedImgList.length>0;
+    if(!hasText&&!hasImages){toast('⚠️ Add some text or images');return;}
+  }
+
+  if(S.editNoteId){
+    const n=S.notes.find(x=>x.id===S.editNoteId);
+    if(n){
+      n.title=title;n.type=t;
+      // FIX4+5: preserve existing media if user didn't re-upload in this edit session
+      const prevImages=[...(n.images||[])];
+      const prevImgData=n.imgData;
+      const prevPdfName=n.pdfName;
+      const prevPdfData=n.pdfData;
+      // Reset all media fields cleanly
+      n.content=''; n.images=[]; n.imgData=null; n.pdfName=null; n.pdfData=null;
+      if(t==='mixed'){
+        n.content=g('i-nmixed-text').value;
+        // Use newly uploaded images; if none uploaded, keep old ones
+        if(S.mixedImgList.length>0){n.images=[...S.mixedImgList];n.imgData=S.mixedImgList[0];}
+        else{n.images=prevImages;n.imgData=prevImgData;}
+      }else if(t==='text'){
+        n.content=g('i-ntext').value;
+      }else if(t==='formula'){
+        n.content=g('i-nform').value;
+      }else if(t==='image'){
+        // Use newly uploaded images; if none uploaded, keep old ones
+        if(S.imgList.length>0){n.images=[...S.imgList];n.imgData=S.imgList[0];}
+        else{n.images=prevImages;n.imgData=prevImgData;}
+      }else if(t==='pdf'){
+        // Use newly uploaded PDF; if none uploaded, keep old one
+        if(S.pdfData){n.pdfName=S.pdfName;n.pdfData=S.pdfData;}
+        else{n.pdfName=prevPdfName;n.pdfData=prevPdfData;}
+      }
+      n.tags=[...S.tags];
+      n.edited=new Date().toISOString();
+    }
+    const savedId=S.editNoteId;
+    persist();closeSh('sh-note');S.editNoteId=null;
+    toast('✏️ Note updated!');
+    if(n) openNote(savedId);
+  }else{
+    if(!S.curChap){toast('⚠️ No chapter selected');return;}
+    const newNote={
+      id:uid(),chId:S.curChap,title,type:t,
+      content:t==='text'?g('i-ntext').value:t==='formula'?g('i-nform').value:t==='mixed'?g('i-nmixed-text').value:'',
+      images:t==='image'?[...S.imgList]:t==='mixed'?[...S.mixedImgList]:[],
+      imgData:t==='image'&&S.imgList.length?S.imgList[0]:t==='mixed'&&S.mixedImgList.length?S.mixedImgList[0]:null,
+      pdfName:t==='pdf'?S.pdfName:null,
+      pdfData:t==='pdf'?S.pdfData:null,
+      tags:[...S.tags],fav:false,date:new Date().toISOString()
+    };
+    S.notes.push(newNote);
+    persist();closeSh('sh-note');toast('💾 Note saved!');rNotes();
+  }
+}
+
+function editNote(id){
+  const n=S.notes.find(x=>x.id===id);if(!n)return;
+  S.editNoteId=id;
+  resetNF();
+  g('i-ntitle').value=n.title;
+  S.ntype=n.type;
+  const types=['text','formula','image','pdf','mixed'];
+  document.querySelectorAll('.topt').forEach(el=>el.classList.remove('sel'));
+  document.querySelectorAll('.topt')[types.indexOf(n.type)]?.classList.add('sel');
+  showTF(n.type);
+  if(n.type==='text') g('i-ntext').value=n.content||'';
+  if(n.type==='formula') g('i-nform').value=n.content||'';
+  if(n.type==='image'){
+    const imgs=n.images&&n.images.length?n.images:(n.imgData?[n.imgData]:[]);
+    S.imgList=[...imgs];renderImgGrid('img');
+  }
+  if(n.type==='mixed'){
+    g('i-nmixed-text').value=n.content||'';
+    const imgs=n.images&&n.images.length?n.images:(n.imgData?[n.imgData]:[]);
+    S.mixedImgList=[...imgs];renderImgGrid('mixed');
+  }
+  if(n.type==='pdf'&&n.pdfName){
+    S.pdfName=n.pdfName;S.pdfData=n.pdfData;
+    const el=g('pdf-nm');el.innerHTML=`✅ <b>${esc(n.pdfName)}</b> <span style="color:var(--tx2);font-weight:400">(existing)</span>`;el.style.display='block';
+  }
+  S.tags=[...(n.tags||[])];
+  document.querySelectorAll('.tagopt').forEach(el=>{
+    const m=el.getAttribute('onclick').match(/'([^']+)'\)$/);
+    if(m&&S.tags.includes(m[1])) el.classList.add('sel');
+  });
+  g('sh-note-title').textContent='Edit Note';
+  g('sh-note-btn').textContent='✏️ Update Note';
+  g('note-edit-badge').style.display='inline-flex';
+  g('sh-note').classList.add('open');
+}
+
+function delNote(id){
+  const n=S.notes.find(x=>x.id===id);if(!n)return;
+  showConfirm('🗑','Delete Note?',`"${n.title}" will be permanently deleted.`,'Delete',()=>{
+    S.notes=S.notes.filter(x=>x.id!==id);persist();
+    toast('🗑 Deleted');
+    // FIX2+11: navigate based on where user came from, don't push ghost history
+    const prevSec=NAV_HISTORY.length?NAV_HISTORY[NAV_HISTORY.length-1].sec:null;
+    if(prevSec==='notes'&&S.curChap){
+      NAV_HISTORY.pop();
+      openChap(S.curChap);
+    } else if(prevSec==='fav'){NAV_HISTORY.pop();goto('fav',false);}
+    else if(prevSec==='rev'){NAV_HISTORY.pop();goto('rev',false);}
+    else if(prevSec==='srch'){NAV_HISTORY.pop();goto('srch',false);}
+    else if(S.curChap){openChap(S.curChap);}
+    else{goto('dash',false);}
+  });
+}
+
+function tapFav(id,el){
+  const n=S.notes.find(x=>x.id===id);if(!n)return;
+  n.fav=!n.fav;persist();
+  el.classList.toggle('on',n.fav);
+  el.querySelector('svg').setAttribute('fill',n.fav?'currentColor':'none');
+  toast(n.fav?'⭐ Starred!':'Unstarred');
+  if(S.sec==='dash') rdash();
+  if(S.sec==='fav') rFavs();
+  if(S.sec==='rev') rRev();
+}
+
+// ═══════════════════════════════════════════════
+// NOTE FORM HELPERS
+// ═══════════════════════════════════════════════
+function resetNF(){
+  S.ntype='text';S.tags=[];S.imgList=[];S.mixedImgList=[];S.pdfName=null;S.pdfData=null;S.editNoteId=null;
+  g('i-ntitle').value='';g('i-ntext').value='';g('i-nform').value='';
+  if(g('i-nmixed-text')) g('i-nmixed-text').value='';
+  g('img-grid').style.display='none';g('img-grid').innerHTML='';
+  g('img-count').style.display='none';
+  g('mixed-img-grid').style.display='none';g('mixed-img-grid').innerHTML='';
+  g('mixed-img-count').style.display='none';
+  g('pdf-nm').style.display='none';g('pdf-nm').innerHTML='';
+  document.querySelectorAll('.topt').forEach((el,i)=>el.classList.toggle('sel',i===0));
+  document.querySelectorAll('.tagopt').forEach(el=>el.classList.remove('sel'));
+  ['text','formula','image','pdf','mixed'].forEach(f=>g('nf-'+f).style.display=f==='text'?'block':'none');
+  g('sh-note-title').textContent='Add Note';
+  g('sh-note-btn').textContent='💾 Save Note';
+  g('note-edit-badge').style.display='none';
+}
+
+function pickType(t,el){
+  S.ntype=t;
+  document.querySelectorAll('.topt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+  showTF(t);
+}
+function showTF(t){
+  ['text','formula','image','pdf','mixed'].forEach(f=>g('nf-'+f).style.display=f===t?'block':'none');
+}
+function togTag(el,t){el.classList.toggle('sel');S.tags.includes(t)?S.tags=S.tags.filter(x=>x!==t):S.tags.push(t);}
+function pickF(id){g(id).click();}
+
+// ═══════════════════════════════════════════════
+// IMAGE HANDLING  — mode: 'img' | 'mixed'
+// ═══════════════════════════════════════════════
+function formatBytes(bytes){
+  if(bytes < 1024) return bytes+'B';
+  if(bytes < 1024*1024) return (bytes/1024).toFixed(0)+'KB';
+  return (bytes/1024/1024).toFixed(1)+'MB';
+}
+function processImageFile(file){
+  return new Promise((resolve)=>{
+    const originalSize=file.size;
+    const r=new FileReader();
+    r.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        const MAX=1280;let w=img.width,h=img.height;
+        if(w>MAX||h>MAX){if(w>=h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;}}
+        const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        const ctx=cv.getContext('2d');
+        ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+        ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+        const supportsWebP=cv.toDataURL('image/webp').startsWith('data:image/webp');
+        const fmt=supportsWebP?'image/webp':'image/jpeg';
+        const quality=supportsWebP?0.85:0.82;
+        const dataUrl=cv.toDataURL(fmt,quality);
+        const compressedSize=Math.round(dataUrl.length*0.75);
+        resolve({dataUrl,originalSize,compressedSize});
+      };
+      img.onerror=()=>resolve(null);
+      img.src=ev.target.result;
+    };
+    r.onerror=()=>resolve(null);
+    r.readAsDataURL(file);
+  });
+}
+
+// mode = 'img' (image-only notes) or 'mixed'
+function onImgFiles(e, mode){
+  const files=Array.from(e.target.files);if(!files.length)return;
+  toast('🔄 Compressing...');
+  Promise.all(files.map(processImageFile)).then(results=>{
+    const valid=results.filter(Boolean);
+    if(!valid.length){toast('⚠️ Could not load images');return;}
+    const totalOrig=valid.reduce((s,r)=>s+r.originalSize,0);
+    const totalComp=valid.reduce((s,r)=>s+r.compressedSize,0);
+    const savedPct=totalOrig>0?Math.round((1-totalComp/totalOrig)*100):0;
+    if(mode==='mixed'){
+      S.mixedImgList.push(...valid.map(r=>r.dataUrl));
+      renderImgGrid('mixed');
+    }else{
+      S.imgList.push(...valid.map(r=>r.dataUrl));
+      renderImgGrid('img');
+    }
+    if(savedPct>0){toast(`✅ ${valid.length} image${valid.length!==1?'s':''} · ${formatBytes(totalOrig)} → ${formatBytes(totalComp)} (${savedPct}% smaller)`);}
+    else{toast(`✅ ${valid.length} image${valid.length!==1?'s':''} added`);}
+  });
+  e.target.value='';
+}
+
+// Unified grid renderer for both modes
+function renderImgGrid(mode){
+  const list=mode==='mixed'?S.mixedImgList:S.imgList;
+  const gridId=mode==='mixed'?'mixed-img-grid':'img-grid';
+  const cntId=mode==='mixed'?'mixed-img-count':'img-count';
+  const addMorePick=mode==='mixed'?'mixed-gallery':'img-gallery';
+  const grid=g(gridId);
+  if(!list.length){grid.style.display='none';g(cntId).style.display='none';return;}
+  grid.style.display='grid';
+  grid.innerHTML=list.map((src,i)=>`<div class="img-thumb"><img src="${src}" alt="img ${i+1}"><button class="img-thumb-del" onclick="removeImg(${i},'${mode}')">✕</button></div>`).join('')
+    +`<div class="img-add-more" onclick="pickF('${addMorePick}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add more</div>`;
+  const cnt=g(cntId);cnt.textContent=`📷 ${list.length} image${list.length!==1?'s':''} — tap ✕ to remove`;cnt.style.display='block';
+}
+
+function removeImg(i, mode){
+  if(mode==='mixed') S.mixedImgList.splice(i,1);
+  else S.imgList.splice(i,1);
+  renderImgGrid(mode);
+}
+
+function onPdf(e){
+  const file=e.target.files[0];if(!file)return;
+  S.pdfName=file.name;
+  const r=new FileReader();
+  r.onload=ev=>{
+    S.pdfData=ev.target.result;
+    const el=g('pdf-nm');const kb=Math.round(file.size/1024);
+    el.innerHTML=`✅ <b>${esc(file.name)}</b> <span style="color:var(--tx2);font-weight:400">(${kb}KB)</span>`;
+    el.style.display='block';toast(`📄 PDF loaded — ${kb}KB`);
+  };
+  r.readAsDataURL(file);e.target.value='';
+}
+
+// ═══════════════════════════════════════════════
+// LIGHTBOX
+// ═══════════════════════════════════════════════
+const LB={imgs:[],cur:0,el:null,noteId:null,scale:1,minScale:0.5,maxScale:8,tx:0,ty:0,_drag:{active:false,sx:0,sy:0,ox:0,oy:0},_pinch:{active:false,dist0:0,scale0:1},_dtap:{last:0},_swipe:{sx:0,sy:0}};
+function openLightbox(idx,noteId){
+  const note=S.notes.find(n=>n.id===noteId);if(!note)return;
+  LB.imgs=note.images&&note.images.length?note.images:(note.imgData?[note.imgData]:[]);
+  LB.cur=parseInt(idx)||0;if(!LB.imgs.length)return;
+  LB.noteId=noteId;lbResetTransform();
+  if(LB.el){LB.el.remove();LB.el=null;}
+  if(!document.getElementById('lb-style')){
+    const st=document.createElement('style');st.id='lb-style';
+    st.textContent=`#lb{position:fixed;inset:0;z-index:800;background:#000;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;}#lb-topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(to bottom,rgba(0,0,0,.75),transparent);}#lb-counter{font-size:.8rem;font-weight:800;color:rgba(255,255,255,.9);background:rgba(0,0,0,.5);padding:5px 12px;border-radius:99px;letter-spacing:.3px;}#lb-top-actions{display:flex;gap:7px;}.lb-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.15);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);color:#fff;display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:background .15s;}.lb-btn:active{background:rgba(255,255,255,.35);}.lb-btn svg{width:17px;height:17px;pointer-events:none;}#lb-canvas-wrap{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}#lb-img{display:block;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:none;pointer-events:none;will-change:transform;}#lb-img.snap{transition:transform .25s cubic-bezier(.4,0,.2,1);}#lb-bottombar{position:absolute;bottom:0;left:0;right:0;z-index:10;padding:12px 10px;padding-bottom:max(16px,env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.8),transparent);}#lb-thumb-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 4px 10px;justify-content:center;}#lb-thumb-strip::-webkit-scrollbar{display:none;}.lb-thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0;border:2.5px solid transparent;cursor:pointer;transition:border-color .15s,transform .15s;}.lb-thumb.on{border-color:#4f8cff;transform:scale(1.1);}`;
+    document.head.appendChild(st);
+  }
+  const el=document.createElement('div');el.id='lb';document.body.appendChild(el);LB.el=el;
+  lbBuildDOM();lbBindGestures();
+}
+function lbResetTransform(snap){LB.scale=1;LB.tx=0;LB.ty=0;lbApplyTransform(snap);}
+function lbApplyTransform(snap){const img=document.getElementById('lb-img');if(!img)return;if(snap){img.classList.add('snap');setTimeout(()=>img.classList.remove('snap'),260);}img.style.transform=`translate(${LB.tx}px,${LB.ty}px) scale(${LB.scale})`;}
+function lbBuildDOM(){
+  const n=LB.imgs.length;
+  LB.el.innerHTML=`<div id="lb-topbar"><div id="lb-counter">${LB.cur+1} / ${n}</div><div id="lb-top-actions"><button class="lb-btn" onclick="lbZoomIn()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button><button class="lb-btn" onclick="lbZoomOut()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button><button class="lb-btn" onclick="lbResetTransform(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button class="lb-btn" onclick="lbClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div></div><div id="lb-canvas-wrap"><img id="lb-img" src="${LB.imgs[LB.cur]}" alt="Image ${LB.cur+1}" draggable="false"></div><div id="lb-bottombar">${n>1?`<div id="lb-thumb-strip">${LB.imgs.map((src,i)=>`<img class="lb-thumb ${i===LB.cur?'on':''}" src="${src}" onclick="lbGoto(${i})" alt="thumb ${i+1}">`).join('')}</div>`:''}</div>`;
+  setTimeout(()=>{const strip=document.getElementById('lb-thumb-strip');if(strip){const t=strip.querySelectorAll('.lb-thumb')[LB.cur];if(t)t.scrollIntoView({inline:'center',behavior:'smooth'});}},80);
+}
+function lbBindGestures(){
+  const wrap=document.getElementById('lb-canvas-wrap');if(!wrap)return;
+  LB._pointers=[];
+  wrap.addEventListener('pointerdown',lbOnPointerDown);
+  wrap.addEventListener('pointermove',lbOnPointerMove,{passive:false});
+  wrap.addEventListener('pointerup',lbOnPointerUp);
+  wrap.addEventListener('pointercancel',lbOnPointerUp);
+  wrap.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY>0?0.9:1.1;LB.scale=Math.min(LB.maxScale,Math.max(LB.minScale,LB.scale*delta));lbApplyTransform();},{passive:false});
+}
+function lbOnPointerDown(e){
+  e.preventDefault();LB._pointers=LB._pointers||[];LB._pointers.push({id:e.pointerId,x:e.clientX,y:e.clientY});
+  e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId);
+  if(LB._pointers.length===1){const now=Date.now();if(now-LB._dtap.last<300){lbDoubleTap(e.clientX,e.clientY);LB._dtap.last=0;return;}LB._dtap.last=now;LB._drag={active:true,sx:e.clientX,sy:e.clientY,ox:LB.tx,oy:LB.ty};LB._swipe={sx:e.clientX,sy:e.clientY};}
+  else if(LB._pointers.length===2){LB._drag.active=false;const[p1,p2]=LB._pointers;LB._pinch={active:true,dist0:Math.hypot(p2.x-p1.x,p2.y-p1.y),scale0:LB.scale,mx:(p1.x+p2.x)/2,my:(p1.y+p2.y)/2};}
+}
+function lbOnPointerMove(e){
+  e.preventDefault();LB._pointers=LB._pointers||[];const idx=LB._pointers.findIndex(p=>p.id===e.pointerId);if(idx>=0)LB._pointers[idx]={id:e.pointerId,x:e.clientX,y:e.clientY};
+  if(LB._pinch&&LB._pinch.active&&LB._pointers.length===2){const[p1,p2]=LB._pointers;const dist=Math.hypot(p2.x-p1.x,p2.y-p1.y);LB.scale=Math.min(LB.maxScale,Math.max(LB.minScale,LB._pinch.scale0*(dist/LB._pinch.dist0)));lbApplyTransform();}
+  else if(LB._drag&&LB._drag.active&&LB.scale>1){LB.tx=LB._drag.ox+(e.clientX-LB._drag.sx);LB.ty=LB._drag.oy+(e.clientY-LB._drag.sy);lbApplyTransform();}
+}
+function lbOnPointerUp(e){
+  LB._pointers=(LB._pointers||[]).filter(p=>p.id!==e.pointerId);
+  if(LB._pinch&&LB._pinch.active){LB._pinch.active=false;lbClampPan(true);}
+  if(LB._pointers.length===0&&LB._drag&&LB._drag.active){LB._drag.active=false;if(LB.scale<=1){const dx=e.clientX-LB._swipe.sx,dy=e.clientY-LB._swipe.sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?lbNext():lbPrev();return;}}lbClampPan(true);}
+}
+function lbClampPan(snap){
+  if(LB.scale<=1){LB.tx=0;LB.ty=0;lbApplyTransform(snap);return;}
+  const img=document.getElementById('lb-img');if(!img)return;
+  const wrap=document.getElementById('lb-canvas-wrap');if(!wrap)return;
+  const iw=img.naturalWidth||img.clientWidth,ih=img.naturalHeight||img.clientHeight;
+  const ww=wrap.clientWidth,wh=wrap.clientHeight;
+  const scaledW=Math.min(ww,iw)*LB.scale,scaledH=Math.min(wh,ih)*LB.scale;
+  const maxTx=Math.max(0,(scaledW-ww)/2),maxTy=Math.max(0,(scaledH-wh)/2);
+  LB.tx=Math.max(-maxTx,Math.min(maxTx,LB.tx));LB.ty=Math.max(-maxTy,Math.min(maxTy,LB.ty));
+  lbApplyTransform(snap);
+}
+function lbDoubleTap(cx,cy){if(LB.scale>1.5){lbResetTransform(true);}else{LB.scale=3;lbApplyTransform(true);}}
+function lbZoomIn(){LB.scale=Math.min(LB.maxScale,LB.scale*1.35);lbClampPan(true);}
+function lbZoomOut(){LB.scale=Math.max(LB.minScale,LB.scale/1.35);lbClampPan(true);}
+function lbGoto(i){LB.cur=i;lbResetTransform();const img=document.getElementById('lb-img');if(img)img.src=LB.imgs[i];const counter=document.getElementById('lb-counter');if(counter)counter.textContent=(i+1)+' / '+LB.imgs.length;document.querySelectorAll('.lb-thumb').forEach((t,ti)=>t.classList.toggle('on',ti===i));const strip=document.getElementById('lb-thumb-strip');if(strip){const t=strip.querySelectorAll('.lb-thumb')[i];if(t)t.scrollIntoView({inline:'center',behavior:'smooth'});}}
+function lbPrev(){if(!LB.imgs.length)return;lbGoto((LB.cur-1+LB.imgs.length)%LB.imgs.length);}
+function lbNext(){if(!LB.imgs.length)return;lbGoto((LB.cur+1)%LB.imgs.length);}
+function lbClose(){if(LB.el){LB.el.remove();LB.el=null;LB._pointers=[];}}
+
+function base64ToBlob(dataUrl,mimeType){const byteStr=atob(dataUrl.split(',')[1]);const ab=new ArrayBuffer(byteStr.length);const ia=new Uint8Array(ab);for(let i=0;i<byteStr.length;i++)ia[i]=byteStr.charCodeAt(i);return new Blob([ab],{type:mimeType||'image/jpeg'});}
+function downloadAllImgs(noteId){
+  const note=S.notes.find(n=>n.id===noteId);if(!note)return;
+  const imgs=note.images&&note.images.length?note.images:(note.imgData?[note.imgData]:[]);
+  if(!imgs.length){toast('No images to download');return;}
+  imgs.forEach((src,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=src;a.download=`${note.title.replace(/\s+/g,'-')}-${i+1}.jpg`;a.click();},i*400));
+  toast(`📥 Downloading ${imgs.length} image${imgs.length!==1?'s':''}…`);
+}
+function openFile(noteId){
+  const note=S.notes.find(n=>n.id===noteId);if(!note||!note.pdfData)return;
+  try{const byteStr=atob(note.pdfData.split(',')[1]);const ab=new ArrayBuffer(byteStr.length);const ia=new Uint8Array(ab);for(let i=0;i<byteStr.length;i++)ia[i]=byteStr.charCodeAt(i);const blob=new Blob([ab],{type:'application/pdf'});const url=URL.createObjectURL(blob);window.open(url,'_blank');toast('📄 Opening PDF…');setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){toast('Could not open PDF');}
+}
+function downloadFile(noteId){const note=S.notes.find(n=>n.id===noteId);if(!note||!note.pdfData)return;const a=document.createElement('a');a.href=note.pdfData;a.download=note.pdfName||'document.pdf';a.click();toast('📥 Downloading PDF…');}
+
+// ═══════════════════════════════════════════════
+// SHARE
+// ═══════════════════════════════════════════════
+async function shareNote(noteId){
+  const note=S.notes.find(n=>n.id===noteId);if(!note)return;
+  const ch=S.chapters.find(c=>c.id===note.chId);
+  const sub=ch?S.subjects.find(s=>s.id===ch.subId):null;
+  const headerLines=[`📚 ${note.title}`,sub&&ch?`📂 ${sub.name} › ${ch.name}`:'',note.tags?.length?`🏷 ${note.tags.map(t=>'#'+t).join(' ')}`:'','','— Shared from StudyVault'].filter(Boolean).join('\n');
+  if(note.type==='image'||(note.type==='mixed')){
+    const imgs=note.images&&note.images.length?note.images:(note.imgData?[note.imgData]:[]);
+    // FIX1: mixed note with no images → fall through to text share instead of blocking
+    if(note.type==='mixed'&&!imgs.length){
+      // share just the text content
+    } else if(note.type==='image'&&!imgs.length){
+      toast('No images to share');return;
+    } else {
+      if(navigator.share&&navigator.canShare){
+        try{const files=imgs.map((src,i)=>{const mime=src.startsWith('data:image/png')?'image/png':'image/jpeg';const ext=mime==='image/png'?'png':'jpg';const blob=base64ToBlob(src,mime);return new File([blob],`${note.title.replace(/\s+/g,'-')}-${i+1}.${ext}`,{type:mime});});if(navigator.canShare({files})){await navigator.share({title:note.title,text:headerLines+(note.content?'\n\n'+note.content:''),files});return;}}catch(e){if(e.name==='AbortError')return;}
+      }
+      imgs.forEach((src,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=src;a.download=`${note.title.replace(/\s+/g,'-')}-${i+1}.${src.startsWith('data:image/png')?'png':'jpg'}`;a.click();},i*400));
+      toast(`📥 Saving ${imgs.length} image${imgs.length!==1?'s':''}…`);
+      return;
+    }
+  }
+  // FIX8: mixed note clipboard fallback includes text content
+  const shareText=[headerLines,note.type==='text'||note.type==='formula'||note.type==='mixed'?note.content||'':`[PDF: ${note.pdfName||'doc.pdf'}]`].filter(Boolean).join('\n');
+  if(navigator.share){try{await navigator.share({title:note.title,text:shareText});return;}catch(e){if(e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(shareText);toast('📋 Copied to clipboard!');}catch(e){const ta=document.createElement('textarea');ta.value=shareText;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('📋 Copied to clipboard!');}
+}
+
+// ═══════════════════════════════════════════════
+// FILTERS & SEARCH
+// ═══════════════════════════════════════════════
+function nfilt(t,el){S.nf=t;document.querySelectorAll('#nchips .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');rNotes();}
+function rfilt(t,el){S.rf=t;document.querySelectorAll('#rev-chips .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');rRev();}
+function onSrch(q){
+  q=q.trim().toLowerCase();
+  if(!q){goto(S.sec==='srch'?'dash':S.sec);return;}
+  const res=S.notes.filter(n=>n.title.toLowerCase().includes(q)||(n.content||'').toLowerCase().includes(q)||(n.tags||[]).some(t=>t.includes(q)));
+  g('srch-cnt').textContent=`${res.length} result${res.length!==1?'s':''}`;
+  g('srch-list').innerHTML=res.length?res.map(n=>ncard(n,true)).join(''):`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><h3>No results</h3><p>Try a different keyword or tag.</p></div>`;
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  g('s-srch').classList.add('on');S.sec='srch';
+}
+
+// ═══════════════════════════════════════════════
+// COLORS & THEME
+// ═══════════════════════════════════════════════
+function buildColors(){g('color-row').innerHTML=COLORS.map(c=>`<div class="csw ${c===S.color?'sel':''}" style="background:${c}" onclick="pickColor('${c}',this)"></div>`).join('');}
+function pickColor(c,el){S.color=c;document.querySelectorAll('.csw').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');}
+function toggleTheme(){
+  S.theme=S.theme==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',S.theme==='light'?'light':'');
+  g('theme-meta').content=S.theme==='light'?'#f2f4fb':'#0f1117';
+  g('tico').innerHTML=S.theme==='light'?'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>':'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  try{localStorage.setItem('sv:theme',S.theme);}catch(e){}
+  if(S.sec==='settings') updateProfileUI();
+}
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function g(id){return document.getElementById(id);}
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function fdate(iso){if(!iso)return '';const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});}
+function toast(msg){const t=g('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2500);}
+
+window.addEventListener('online',()=>g('offl').style.display='none');
+window.addEventListener('offline',()=>g('offl').style.display='block');
+if(!navigator.onLine) g('offl').style.display='block';
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+try{const th=localStorage.getItem('sv:theme');if(th==='light'){S.theme='light';document.documentElement.setAttribute('data-theme','light');g('theme-meta').content='#f2f4fb';}}catch(e){}
+hydrate();
+if(S.subjects.length===0&&S.notes.length===0){seedDemo();}
+setGreet();updateProfileUI();rdash();checkStorageWarn();
+</script>
+
+<!-- PWA Service Worker & Install -->
+<script>
+// ── Service Worker Registration ──────────────
+let _swRegistration = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('sw.js', { scope: '/' });
+      _swRegistration = reg;
+      console.log('[PWA] SW registered, scope:', reg.scope);
+
+      // Detect when a new SW is waiting (app update available)
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            // New version available — show update banner
+            showUpdateBanner();
+          }
+        });
+      });
+
+      // Check for updates every 30 minutes while app is open
+      setInterval(() => reg.update(), 30 * 60 * 1000);
+
+    } catch (e) {
+      console.warn('[PWA] SW registration failed:', e);
+    }
+  });
+
+  // When SW activates a new version, reload the page
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!refreshing) { refreshing = true; window.location.reload(); }
+  });
+}
+
+function showUpdateBanner() {
+  let banner = document.getElementById('update-banner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'update-banner';
+    banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:600;background:linear-gradient(135deg,#4f8cff,#9b7bff);color:#fff;padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:inherit;box-shadow:0 2px 12px rgba(0,0,0,.4);';
+    banner.innerHTML = `
+      <span style="font-size:.82rem;font-weight:700;">🆕 Update available!</span>
+      <div style="display:flex;gap:8px;">
+        <button onclick="applyUpdate()" style="background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 12px;font-size:.76rem;font-weight:800;cursor:pointer;font-family:inherit;">Update now</button>
+        <button onclick="this.closest('#update-banner').remove()" style="background:none;border:none;color:rgba(255,255,255,.7);font-size:1.2rem;cursor:pointer;padding:0 4px;">✕</button>
+      </div>`;
+    document.body.prepend(banner);
+  }
+}
+
+function applyUpdate() {
+  if (_swRegistration && _swRegistration.waiting) {
+    _swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+  }
+}
+
+// ── Install Prompt ───────────────────────────
+let _installPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  _installPrompt = e;
+  // Show install banner after 4 seconds if not dismissed before
+  setTimeout(() => {
+    const banner = document.getElementById('pwa-banner');
+    if (banner) banner.style.display = 'flex';
+  }, 4000);
+});
+
+window.addEventListener('appinstalled', () => {
+  _installPrompt = null;
+  const banner = document.getElementById('pwa-banner');
+  if (banner) banner.style.display = 'none';
+  // Small toast confirmation
+  const t = document.getElementById('toast');
+  if (t) {
+    t.textContent = '✅ StudyVault installed!';
+    t.classList.add('on');
+    setTimeout(() => t.classList.remove('on'), 3000);
+  }
+  console.log('[PWA] App installed successfully');
+});
+
+function triggerInstall() {
+  if (!_installPrompt) return;
+  _installPrompt.prompt();
+  _installPrompt.userChoice.then(choice => {
+    console.log('[PWA] Install choice:', choice.outcome);
+    _installPrompt = null;
+    const banner = document.getElementById('pwa-banner');
+    if (banner) banner.style.display = 'none';
+  });
+}
+</script>
+<div id="pwa-banner" style="display:none;position:fixed;bottom:calc(72px + env(safe-area-inset-bottom) + 10px);left:12px;right:12px;z-index:300;background:#181b24;border:1.5px solid #272c3a;border-radius:18px;padding:13px 15px;box-shadow:0 8px 32px rgba(0,0,0,.55);align-items:center;gap:12px;max-width:520px;margin:0 auto;">
+  <img src="icons/icon-96.png" style="width:42px;height:42px;border-radius:12px;flex-shrink:0;" onerror="this.style.display='none'">
+  <div style="flex:1;min-width:0;"><div style="font-size:.86rem;font-weight:800;color:#eceef5;">Install StudyVault</div><div style="font-size:.71rem;color:#7c829c;margin-top:1px;">Add to home screen for app experience</div></div>
+  <button onclick="triggerInstall()" style="background:linear-gradient(135deg,#4f8cff,#9b7bff);color:#fff;border:none;border-radius:10px;padding:8px 13px;font-size:.76rem;font-weight:800;cursor:pointer;font-family:inherit;flex-shrink:0;">Install</button>
+  <button onclick="document.getElementById('pwa-banner').style.display='none'" style="background:none;border:none;color:#454c63;font-size:1.1rem;cursor:pointer;padding:2px 4px;flex-shrink:0;">✕</button>
+</div>
+</body>
+</html>
